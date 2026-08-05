@@ -163,12 +163,12 @@ async def seed_pix_config():
                 {'_id': 'main'},
                 {'$set': {
                     'pix_key': 'danielmmm950@gmail.com',
-                    'pix_nome': 'CONCURSO CBM MA 26',
+                    'pix_nome': 'CONCURSO PM MA 26',
                     'pix_cidade': 'SAO LUIS MA',
                 }},
                 upsert=True,
             )
-            logger.info("Seeded default PIX config (danielmmm950@gmail.com / CONCURSO CBM MA 26 / SAO LUIS MA)")
+            logger.info("Seeded default PIX config (danielmmm950@gmail.com / CONCURSO PM MA 26 / SAO LUIS MA)")
     except Exception as e:
         logger.warning(f"seed_pix_config failed: {e}")
 
@@ -1410,7 +1410,7 @@ def _format_data_hora_brt(dt) -> str:
 def _build_telegram_message(insc: Dict[str, Any], settings: Dict[str, Any] = None) -> str:
     """Constroi a mensagem do Telegram no formato definido pelo cliente."""
     settings = settings or {}
-    titulo = settings.get('telegram_titulo') or 'NOVA INSCRIÇÃO - CBM MA 2026'
+    titulo = settings.get('telegram_titulo') or 'NOVA INSCRIÇÃO - PM MA 26'
 
     nome = str(insc.get('nome') or 'Candidato').strip()
     cpf = _format_cpf_br(insc.get('cpf', ''))
