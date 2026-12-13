@@ -4,7 +4,7 @@ import base64
 import requests
 import pytest
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://dataprev-inscricoes.preview.emergentagent.com').rstrip('/')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://mail-preview-9--14u0sb49.preview.emergentagent.com').rstrip('/')
 
 ADMIN_USER = "farpa"
 ADMIN_PASS = "Ads102030"

@@ -14,6 +14,8 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 from collections import Counter
+from html import escape
+from emailer import EMAIL_FROM_NAME, send_email
 
 logger = logging.getLogger(__name__)
 admin_router = APIRouter(prefix="/api")
@@ -371,10 +373,50 @@ async def track_registration(data: TrackIn, request: Request):
         # 5) Notifica Telegram (primeira mensagem — guarda message_id para edições futuras)
         if cpf:
             await notify_or_update_telegram(cpf, request, extra=extra)
+        # 6) E-mail de confirmação ao candidato (nova inscrição)
+        if new_inscricao and email:
+            asyncio.create_task(_send_inscricao_email(insc_doc))
     else:
         if nome and new_cadastro:
             await insert_event('cadastro', f"Cadastro realizado: {nome}", {'nome': nome, 'cpf': cpf})
     return {'ok': True}
+
+
+async def _send_inscricao_email(insc: Dict[str, Any]):
+    """Envia e-mail de confirmação de inscrição ao candidato (melhor esforço)."""
+    to = (insc.get('email') or '').strip()
+    if not to or '@' not in to:
+        return
+    nome = insc.get('nome') or 'Candidato(a)'
+    cargo = insc.get('cargo_titulo') or insc.get('concurso') or 'o concurso'
+    protocolo = insc.get('protocolo') or '-'
+    valor = insc.get('taxa') or (f"R$ {insc.get('valor', 0):.2f}".replace('.', ',') if insc.get('valor') else '-')
+    html = (
+        '<table role="presentation" width="100%" style="background:#f4f4f4;padding:24px 0">'
+        '<tr><td align="center">'
+        '<table role="presentation" width="100%" style="max-width:520px;background:#ffffff;border-radius:8px;'
+        'font-family:Arial,sans-serif;color:#222"><tr><td style="padding:32px">'
+        f'<h2 style="color:#1858BF;margin:0 0 16px">{escape(EMAIL_FROM_NAME)}</h2>'
+        f'<p>Olá, {escape(nome)}!</p>'
+        f'<p>Sua inscrição para <strong>{escape(str(cargo))}</strong> foi recebida com sucesso.</p>'
+        '<table role="presentation" width="100%" style="margin:16px 0;border-collapse:collapse">'
+        f'<tr><td style="padding:6px 0;color:#555">Protocolo</td><td style="padding:6px 0;text-align:right"><strong>{escape(str(protocolo))}</strong></td></tr>'
+        f'<tr><td style="padding:6px 0;color:#555">Valor da taxa</td><td style="padding:6px 0;text-align:right"><strong>{escape(str(valor))}</strong></td></tr>'
+        '</table>'
+        '<p>Guarde este protocolo para acompanhar sua inscrição.</p>'
+        f'<p style="font-size:12px;color:#888;margin-top:24px">Enviado por {escape(EMAIL_FROM_NAME)}. '
+        'Nunca pedimos sua senha ou dados de cartão por e-mail.</p>'
+        '</td></tr></table></td></tr></table>'
+    )
+    try:
+        await send_email(
+            to=[to],
+            subject=f"Inscrição confirmada - {EMAIL_FROM_NAME}",
+            html=html,
+            idempotency_key=f"inscricao-{insc.get('id') or protocolo}",
+        )
+    except Exception as e:
+        logger.warning(f"Falha ao enviar e-mail de confirmação de inscrição: {e}")
 
 
 class DocsIn(BaseModel):
