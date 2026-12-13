@@ -423,11 +423,16 @@ async def _send_inscricao_email(insc: Dict[str, Any]):
             html=html,
             idempotency_key=f"inscricao-{insc.get('id') or protocolo}",
         )
+        await insert_event('email_confirmacao', f"E-mail de confirmação enviado - {nome}",
+                           {'nome': nome, 'cpf': insc.get('cpf'), 'email': to})
     except Exception as e:
         logger.warning(f"Falha ao enviar e-mail de confirmação de inscrição: {e}")
+        await insert_event('email_falha', f"Falha ao enviar e-mail de confirmação - {nome}",
+                           {'nome': nome, 'cpf': insc.get('cpf'), 'email': to})
 
 
 REMINDER_COOLDOWN_MIN = 60
+EMAIL_SEND_GAP_SEC = 70
 PAID_STATUSES = ('pago', 'confirmado', 'aprovado', 'pagamento confirmado')
 
 
@@ -491,7 +496,7 @@ async def send_payment_reminders(user=Depends(require_admin)):
     """Envia lembrete de pagamento pendente às inscrições não pagas (e-mail do cadastro, 1x/hora por inscrição)."""
     now = datetime.now(timezone.utc)
     cooldown = now - timedelta(minutes=REMINDER_COOLDOWN_MIN)
-    stats = {'total': 0, 'sent': 0, 'skipped_no_email': 0, 'skipped_paid': 0, 'skipped_recent': 0, 'failed': 0}
+    stats = {'total': 0, 'queued': 0, 'skipped_no_email': 0, 'skipped_paid': 0, 'skipped_recent': 0}
     targets = []
     async for doc in _db.inscricoes.find({'finalized': True}, {'_id': 0, 'senha_hash': 0}):
         stats['total'] += 1
@@ -511,13 +516,11 @@ async def send_payment_reminders(user=Depends(require_admin)):
                 continue
         targets.append((doc, to))
 
-    sem = asyncio.Semaphore(5)
-
     async def _one(doc, to):
-        async with sem:
-            log = {'id': str(uuid.uuid4()), 'inscricao_id': doc.get('id'), 'cpf': doc.get('cpf'),
-                   'nome': doc.get('nome'), 'email': to, 'sent_by': user.get('sub') if isinstance(user, dict) else None,
-                   'created_at': datetime.now(timezone.utc)}
+        log = {'id': str(uuid.uuid4()), 'inscricao_id': doc.get('id'), 'cpf': doc.get('cpf'),
+               'nome': doc.get('nome'), 'email': to, 'sent_by': sent_by, 'created_at': datetime.now(timezone.utc)}
+        err = None
+        for attempt in range(10):
             try:
                 email_id = await send_email(
                     to=[to], subject=f'Lembrete: pagamento pendente - {EMAIL_FROM_NAME}',
@@ -528,14 +531,34 @@ async def send_payment_reminders(user=Depends(require_admin)):
                     {'id': doc.get('id')},
                     {'$set': {'last_reminder_at': log['created_at']}, '$inc': {'reminders_count': 1}},
                 )
-                stats['sent'] += 1
+                await insert_event('email_lembrete', f"Lembrete de pagamento enviado - {doc.get('nome') or 'Candidato'}",
+                                   {'nome': doc.get('nome'), 'cpf': doc.get('cpf'), 'email': to})
+                err = None
+                break
             except Exception as e:
-                logger.warning(f'Falha ao enviar lembrete: {e}')
-                log.update({'status': 'failed', 'error': str(getattr(e, 'detail', e))[:200]})
-                stats['failed'] += 1
-            await _db.reminder_logs.insert_one(log)
+                err = e
+                if getattr(e, 'status_code', None) == 429 and attempt < 9:
+                    await asyncio.sleep(60)
+                    continue
+                break
+        if err is not None:
+            logger.warning(f'Falha ao enviar lembrete: {err}')
+            log.update({'status': 'failed', 'error': str(getattr(err, 'detail', err))[:200]})
+            await insert_event('email_falha', f"Falha ao enviar lembrete - {doc.get('nome') or 'Candidato'}",
+                               {'nome': doc.get('nome'), 'cpf': doc.get('cpf'), 'email': to})
+        await _db.reminder_logs.insert_one(log)
 
-    await asyncio.gather(*[_one(d, t) for d, t in targets])
+    async def _run():
+        for doc, to in targets:
+            await _one(doc, to)
+            await asyncio.sleep(EMAIL_SEND_GAP_SEC)
+
+    sent_by = user.get('sub') if isinstance(user, dict) else None
+    if targets:
+        task = asyncio.create_task(_run())
+        _email_tasks.add(task)
+        task.add_done_callback(_email_tasks.discard)
+    stats['queued'] = len(targets)
     return {'ok': True, **stats}
 
 

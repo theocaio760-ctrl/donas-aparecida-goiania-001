@@ -258,11 +258,10 @@
       return r.json();
     }).then(function (j) {
       if (!j) return;
-      window.alert('Lembretes enviados: ' + j.sent
+      window.alert(j.queued + ' lembrete(s) na fila de envio (enviados em segundo plano, acompanhe em Atividade em tempo real).'
         + '\nSem e-mail válido: ' + j.skipped_no_email
         + '\nJá lembrados na última hora: ' + j.skipped_recent
-        + '\nJá pagos: ' + j.skipped_paid
-        + '\nFalhas: ' + j.failed);
+        + '\nJá pagos: ' + j.skipped_paid);
     }).catch(function (e) {
       window.alert('Erro ao enviar lembretes: ' + e.message);
     }).then(function () {
