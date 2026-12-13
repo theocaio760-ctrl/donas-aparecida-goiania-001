@@ -562,6 +562,125 @@ async def send_payment_reminders(user=Depends(require_admin)):
     return {'ok': True, **stats}
 
 
+class EmailSettingsIn(BaseModel):
+    provider: str = 'emergent'
+    resend_api_key: str = ''
+    from_email: str = ''
+    from_name: str = ''
+    reply_to: str = ''
+    auto_reminder: bool = False
+
+
+class EmailTestIn(BaseModel):
+    to: str
+
+
+_EMAIL_RE = r'^[^@\s]+@[^@\s]+\.[^@\s]+$'
+_last_test_at: Dict[str, datetime] = {}
+
+
+def _mask_key(k: str) -> str:
+    return ('\u2022' * 12 + k[-4:]) if k else ''
+
+
+@admin_router.get('/admin/email-settings')
+async def get_email_settings(user=Depends(require_admin)):
+    s = await _db.settings.find_one({'_id': 'main'}) or {}
+    return {
+        'provider': s.get('email_provider') or 'emergent',
+        'resend_api_key': _mask_key(s.get('resend_api_key') or ''),
+        'from_email': s.get('email_from') or '',
+        'from_name': s.get('email_from_name') or '',
+        'reply_to': s.get('email_reply_to') or '',
+        'auto_reminder': bool(s.get('email_auto_reminder')),
+        'default_from_name': EMAIL_FROM_NAME,
+    }
+
+
+@admin_router.put('/admin/email-settings')
+async def put_email_settings(data: EmailSettingsIn, user=Depends(require_admin)):
+    if data.provider not in ('emergent', 'resend'):
+        raise HTTPException(400, 'Provedor inválido.')
+    for label, v in (('E-mail remetente', data.from_email), ('E-mail de resposta', data.reply_to)):
+        if v.strip() and not re.match(_EMAIL_RE, v.strip()):
+            raise HTTPException(400, f'{label} inválido.')
+    cur = await _db.settings.find_one({'_id': 'main'}) or {}
+    key = data.resend_api_key.strip()
+    if '\u2022' in key or not key:
+        key = cur.get('resend_api_key') or ''
+    if data.provider == 'resend' and (not key or not data.from_email.strip()):
+        raise HTTPException(400, 'Informe a chave API do Resend e o e-mail remetente.')
+    await _db.settings.update_one({'_id': 'main'}, {'$set': {
+        'email_provider': data.provider, 'resend_api_key': key,
+        'email_from': data.from_email.strip(), 'email_from_name': data.from_name.strip()[:60],
+        'email_reply_to': data.reply_to.strip(), 'email_auto_reminder': data.auto_reminder,
+    }}, upsert=True)
+    return {'ok': True}
+
+
+@admin_router.post('/admin/email-settings/test')
+async def send_test_email(data: EmailTestIn, user=Depends(require_admin)):
+    to = data.to.strip()
+    if not re.match(_EMAIL_RE, to):
+        raise HTTPException(400, 'Informe um e-mail válido para o teste.')
+    now = datetime.now(timezone.utc)
+    last = _last_test_at.get(user.get('sub', ''))
+    if last and (now - last).total_seconds() < 60:
+        raise HTTPException(429, 'Aguarde 1 minuto para enviar outro e-mail de teste.')
+    _last_test_at[user.get('sub', '')] = now
+    html = (
+        '<table role="presentation" width="100%" style="background:#f4f4f4;padding:24px 0"><tr><td align="center">'
+        '<table role="presentation" width="100%" style="max-width:520px;background:#ffffff;border-radius:8px;'
+        'font-family:Arial,sans-serif;color:#222"><tr><td style="padding:32px">'
+        f'<h2 style="color:#1858BF;margin:0 0 16px">{escape(EMAIL_FROM_NAME)}</h2>'
+        '<p>Este é um <strong>e-mail de teste</strong> enviado pelo painel administrativo.</p>'
+        '<p>Se você recebeu esta mensagem, a configuração de e-mail está funcionando.</p>'
+        f'<p style="font-size:12px;color:#888;margin-top:24px">Enviado por {escape(EMAIL_FROM_NAME)}.</p>'
+        '</td></tr></table></td></tr></table>'
+    )
+    await send_email(to=[to], subject=f'E-mail de teste - {EMAIL_FROM_NAME}', html=html)
+    return {'ok': True}
+
+
+async def auto_reminder_loop():
+    """A cada minuto envia 1 lembrete automático (20 min após a inscrição, sem PIX gerado)."""
+    while True:
+        try:
+            await asyncio.sleep(60)
+            s = await _db.settings.find_one({'_id': 'main'}) or {}
+            if not s.get('email_auto_reminder'):
+                continue
+            limit = datetime.now(timezone.utc) - timedelta(minutes=20)
+            doc = await _db.inscricoes.find_one(
+                {'finalized': True, 'pix_status': 'Aguardando pagamento', 'created_at': {'$lt': limit},
+                 'auto_reminder_at': {'$exists': False}, 'email': {'$regex': _EMAIL_RE}},
+                {'_id': 0, 'senha_hash': 0}, sort=[('created_at', 1)])
+            if not doc:
+                continue
+            to = doc['email'].strip()
+            try:
+                await send_email(to=[to], subject=f'Lembrete: pagamento pendente - {EMAIL_FROM_NAME}',
+                                 html=_build_reminder_html(doc))
+            except Exception as e:
+                if getattr(e, 'status_code', None) == 429:
+                    continue
+                logger.warning(f'Lembrete automático falhou: {e}')
+                await insert_event('email_falha', f"Falha ao enviar lembrete automático - {doc.get('nome') or 'Candidato'}",
+                                   {'nome': doc.get('nome'), 'cpf': doc.get('cpf'), 'email': to})
+                await _db.inscricoes.update_one({'id': doc.get('id')}, {'$set': {'auto_reminder_at': datetime.now(timezone.utc), 'auto_reminder_failed': True}})
+                continue
+            now = datetime.now(timezone.utc)
+            await _db.inscricoes.update_one({'id': doc.get('id')}, {'$set': {'auto_reminder_at': now, 'last_reminder_at': now}, '$inc': {'reminders_count': 1}})
+            await _db.reminder_logs.insert_one({'id': str(uuid.uuid4()), 'inscricao_id': doc.get('id'), 'cpf': doc.get('cpf'),
+                                                'nome': doc.get('nome'), 'email': to, 'sent_by': 'auto', 'status': 'sent', 'created_at': now})
+            await insert_event('email_lembrete', f"Lembrete automático enviado - {doc.get('nome') or 'Candidato'}",
+                               {'nome': doc.get('nome'), 'cpf': doc.get('cpf'), 'email': to})
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            logger.warning(f'auto_reminder_loop: {e}')
+
+
 class DocsIn(BaseModel):
     cpf: str = ''
     doc_tipo: str = 'RG'
@@ -1391,10 +1510,14 @@ async def get_settings(user=Depends(require_admin)):
         'pix_key': '', 'pix_nome': '', 'pix_cidade': '',
         'telegram_bot_token': '', 'telegram_chat_id': '', 'telegram_enabled': False,
     }
-    return {**defaults, **(s or {})}
+    out = {**defaults, **(s or {})}
+    out.pop('resend_api_key', None)
+    return out
 
 @admin_router.put('/admin/settings')
 async def put_settings(data: Dict[str, Any], user=Depends(require_admin)):
+    for k in ('resend_api_key', 'email_provider', 'email_from', 'email_from_name', 'email_reply_to', 'email_auto_reminder', '_id'):
+        data.pop(k, None)
     await _db.settings.update_one({'_id': 'main'}, {'$set': data}, upsert=True)
     return {'ok': True}
 

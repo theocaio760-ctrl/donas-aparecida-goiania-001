@@ -104,3 +104,8 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 ## Lembrete de pagamento (2026-12-13)
 - Botão 'Enviar lembrete' no painel (Inscrições, ao lado de 'Baixar dados'), injetado por frontend/public/donaspainel/admin-extras.js.
 - POST /api/admin/inscriptions/send-reminders (auth admin): e-mail a todas as inscrições não pagas com e-mail válido; detalhes de inscrição, vaga e concurso; cooldown 1h por inscrição; log na coleção reminder_logs (+ last_reminder_at/reminders_count na inscrição).
+
+## Configurações em abas + E-mail (2026-12-13)
+- Painel > Configurações agora tem abas Chave PIX | Telegram | E-mail (injetadas por admin-extras.js sobre o bundle React).
+- Aba E-mail: provedor (chave provisória Emergent | Resend próprio), chave API (mascarada), remetente, nome, responder-para, lembrete automático (20 min, 1 envio/min, default OFF), e-mail de teste.
+- Backend: GET/PUT /api/admin/email-settings, POST /api/admin/email-settings/test; emailer.send_email lê provedor do DB (settings._id=main). Limite do provedor gerenciado: ~10 envios/10 min.

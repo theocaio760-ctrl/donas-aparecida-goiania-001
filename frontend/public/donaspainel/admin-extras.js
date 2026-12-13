@@ -212,6 +212,7 @@
       overrideExportButton();
     }
     ensureReminderButton();
+    ensureConfigTabs();
     if (isInscricoesPage()) {
       enrichInscriptionRows();
     }
@@ -268,6 +269,136 @@
       btn.disabled = false;
       label.textContent = orig;
     });
+  }
+
+
+  /* ====== Configurações em abas (Chave PIX | Telegram | E-mail) ====== */
+  var CFG_TABS = [
+    { id: 'pix', label: 'Chave PIX', icon: '<path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 11-7.8 7.8 5.5 5.5 0 017.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3-3.5 3.5z"/>' },
+    { id: 'tg', label: 'Telegram', icon: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>' },
+    { id: 'email', label: 'E-mail', icon: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/>' }
+  ];
+  function isConfigPage() {
+    return /\/donaspainel\/configura/.test(location.pathname) || /^#\/configura/.test(location.hash);
+  }
+  function cfgStyles() {
+    if (document.getElementById('cfg-tabs-css')) return;
+    var st = document.createElement('style'); st.id = 'cfg-tabs-css';
+    st.textContent = ''
+      + '#cfg-tabs{display:flex;gap:4px;border-bottom:1px solid #dcdfe8;margin:4px 0 22px;overflow-x:auto;-webkit-overflow-scrolling:touch}'
+      + '#cfg-tabs button{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;background:none;border:0;border-bottom:2px solid transparent;'
+      + 'color:#5b6075;font:600 14px inherit;font-family:inherit;cursor:pointer;white-space:nowrap;margin-bottom:-1px}'
+      + '#cfg-tabs button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'
+      + '#cfg-tabs button:hover{color:#5b21b6}'
+      + '#cfg-tabs button.on{color:#6d28d9;border-bottom-color:#6d28d9}'
+      + 'body[data-cfg-tab="pix"] [data-cfg]:not([data-cfg="pix"]),body[data-cfg-tab="tg"] [data-cfg]:not([data-cfg="tg"]),body[data-cfg-tab="email"] [data-cfg]:not([data-cfg="email"]){display:none!important}'
+      + '#cfg-email .cfg-note{font-size:12.5px;color:#6b7080;margin:6px 0 0}'
+      + '#cfg-email select.dp-input-light{appearance:auto;font-family:inherit}'
+      + '#cfg-email .cfg-toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#f5f3ff;border:1px solid #e4defa;border-radius:12px;padding:14px 16px;margin-bottom:20px}'
+      + '#cfg-email .cfg-toggle b{display:block;font-size:14px;color:#1f2233}#cfg-email .cfg-toggle span.s{font-size:12.5px;color:#6b7080}'
+      + '#cfg-email .sw{position:relative;width:46px;height:26px;flex:none}#cfg-email .sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}'
+      + '#cfg-email .sw i{position:absolute;inset:0;background:#cbd0dd;border-radius:26px;transition:background .15s}'
+      + '#cfg-email .sw i:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}'
+      + '#cfg-email .sw input:checked+i{background:#16a34a}#cfg-email .sw input:checked+i:after{transform:translateX(20px)}'
+      + '#cfg-email .cfg-msg{margin-top:14px;font-size:13.5px;font-weight:600}#cfg-email .cfg-msg.ok{color:#15803d}#cfg-email .cfg-msg.err{color:#b91c1c}'
+      + '#cfg-email .cfg-actions2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}'
+      + '#cfg-email .cfg-actions2 input{flex:1 1 220px;max-width:320px}';
+    document.head.appendChild(st);
+  }
+  function cfgSetTab(id) {
+    document.body.setAttribute('data-cfg-tab', id);
+    try { sessionStorage.setItem('cfg_tab', id); } catch (e) {}
+    document.querySelectorAll('#cfg-tabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === id); });
+  }
+  function cfgCleanup() {
+    document.body.removeAttribute('data-cfg-tab');
+    var t = document.getElementById('cfg-tabs'); if (t) t.remove();
+    var e = document.getElementById('cfg-email'); if (e) e.remove();
+  }
+  function cfgApi(method, path, body) {
+    return fetch(API + path, {
+      method: method,
+      headers: { 'Authorization': 'Bearer ' + getToken(), 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'Erro ' + r.status);
+        return j;
+      });
+    });
+  }
+  function buildEmailPanel() {
+    var d = document.createElement('div');
+    d.id = 'cfg-email'; d.className = 'dp-cfg-card'; d.setAttribute('data-cfg', 'email'); d.setAttribute('data-testid', 'cfg-email-panel');
+    d.innerHTML = ''
+      + '<div class="dp-cfg-head"><div class="dp-cfg-ico pix"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg></div>'
+      + '<div><h2 class="dp-cfg-title">Configuração de E-mail</h2><p class="dp-cfg-desc">Define como os e-mails de confirmação de inscrição e de lembrete de pagamento são enviados aos candidatos. Você pode trocar a chave quando quiser — vale a partir do próximo envio.</p></div></div>'
+      + '<div class="cfg-toggle"><div><b>Envio automático de lembrete</b><span class="s">Envia 1 lembrete de pagamento 20 min após a inscrição, para quem ainda não gerou o PIX.</span></div>'
+      + '<label class="sw"><input type="checkbox" id="cfg-auto" data-testid="cfg-email-auto"><i></i></label></div>'
+      + '<div class="dp-field-light"><label>Provedor de envio</label><select class="dp-input-light" id="cfg-prov" data-testid="cfg-email-provider">'
+      + '<option value="emergent">Chave provisória (padrão do sistema)</option><option value="resend">Minha conta Resend (chave própria)</option></select>'
+      + '<p class="cfg-note" id="cfg-prov-note"></p></div>'
+      + '<div id="cfg-own">'
+      + '<div class="dp-field-light"><label>Chave API do Resend</label><input class="dp-input-light mono" id="cfg-key" data-testid="cfg-email-key" placeholder="re_xxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off">'
+      + '<p class="cfg-note">Crie em resend.com → API Keys. Para trocar, cole a nova chave aqui e salve. Se deixar como está (com •), a chave atual é mantida.</p></div>'
+      + '<div class="dp-field-light"><label>E-mail remetente</label><input class="dp-input-light" id="cfg-from" data-testid="cfg-email-from" placeholder="contato@seudominio.com.br"><p class="cfg-note">Precisa ser de um domínio verificado na sua conta Resend.</p></div>'
+      + '<div class="dp-field-light"><label>Nome do remetente</label><input class="dp-input-light" id="cfg-name" data-testid="cfg-email-name" maxlength="60"><p class="cfg-note">Aparece na caixa de entrada do candidato. Vazio = nome padrão do concurso.</p></div>'
+      + '</div>'
+      + '<div class="dp-field-light"><label>Responder para (opcional)</label><input class="dp-input-light" id="cfg-reply" data-testid="cfg-email-reply" placeholder="suporte@seudominio.com.br"></div>'
+      + '<div class="cfg-actions2"><button type="button" class="dp-btn primary" id="cfg-save" data-testid="cfg-email-save">Salvar Configurações</button>'
+      + '<input class="dp-input-light" id="cfg-test-to" data-testid="cfg-email-test-to" placeholder="seu@email.com (para teste)">'
+      + '<button type="button" class="dp-btn outline-green" id="cfg-test" data-testid="cfg-email-test">Enviar e-mail de teste</button></div>'
+      + '<div class="cfg-msg" id="cfg-msg" data-testid="cfg-email-msg"></div>';
+    var q = function (id) { return d.querySelector(id); };
+    var msg = function (t, ok) { var m = q('#cfg-msg'); m.textContent = t; m.className = 'cfg-msg ' + (ok ? 'ok' : 'err'); };
+    var sync = function () {
+      var own = q('#cfg-prov').value === 'resend';
+      q('#cfg-own').style.display = own ? '' : 'none';
+      q('#cfg-prov-note').textContent = own ? '' : 'Enviando com a chave provisória, com o nome “' + (d._defName || '') + '”. O nome do remetente só pode ser personalizado ao usar sua própria conta Resend. Limite aproximado: 10 e-mails a cada 10 minutos.';
+    };
+    q('#cfg-prov').addEventListener('change', sync);
+    cfgApi('GET', '/admin/email-settings').then(function (c) {
+      d._defName = c.default_name || c.default_from_name;
+      q('#cfg-prov').value = c.provider; q('#cfg-key').value = c.resend_api_key; q('#cfg-from').value = c.from_email;
+      q('#cfg-name').value = c.from_name; q('#cfg-reply').value = c.reply_to; q('#cfg-auto').checked = !!c.auto_reminder;
+      sync();
+    }).catch(function (e) { msg('Não foi possível carregar: ' + e.message, false); });
+    q('#cfg-save').addEventListener('click', function () {
+      var b = q('#cfg-save'); b.disabled = true;
+      cfgApi('PUT', '/admin/email-settings', {
+        provider: q('#cfg-prov').value, resend_api_key: q('#cfg-key').value, from_email: q('#cfg-from').value,
+        from_name: q('#cfg-name').value, reply_to: q('#cfg-reply').value, auto_reminder: q('#cfg-auto').checked
+      }).then(function () { msg('Configurações de e-mail salvas.', true); })
+        .catch(function (e) { msg(e.message, false); }).then(function () { b.disabled = false; });
+    });
+    q('#cfg-test').addEventListener('click', function () {
+      var b = q('#cfg-test'); b.disabled = true; msg('Enviando…', true);
+      cfgApi('POST', '/admin/email-settings/test', { to: q('#cfg-test-to').value })
+        .then(function () { msg('E-mail de teste enviado para ' + q('#cfg-test-to').value + '. Salve antes se tiver mudado o provedor.', true); })
+        .catch(function (e) { msg(e.message, false); }).then(function () { b.disabled = false; });
+    });
+    return d;
+  }
+  function ensureConfigTabs() {
+    if (!isConfigPage()) { if (document.getElementById('cfg-tabs')) cfgCleanup(); return; }
+    var main = document.querySelector('main.dp-main');
+    if (!main) return;
+    var forms = main.querySelectorAll('form.dp-cfg-card');
+    if (forms.length < 2) return;
+    if (document.getElementById('cfg-tabs')) return;
+    cfgStyles();
+    forms[0].setAttribute('data-cfg', 'pix'); forms[1].setAttribute('data-cfg', 'tg');
+    var bar = document.createElement('div'); bar.id = 'cfg-tabs'; bar.setAttribute('data-testid', 'cfg-tabs');
+    CFG_TABS.forEach(function (t) {
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-tab', t.id); b.setAttribute('data-testid', 'cfg-tab-' + t.id);
+      b.innerHTML = '<svg viewBox="0 0 24 24">' + t.icon + '</svg><span>' + t.label + '</span>';
+      b.addEventListener('click', function () { cfgSetTab(t.id); });
+      bar.appendChild(b);
+    });
+    forms[0].parentNode.insertBefore(bar, forms[0]);
+    forms[1].parentNode.insertBefore(buildEmailPanel(), forms[1].nextSibling);
+    var saved = null; try { saved = sessionStorage.getItem('cfg_tab'); } catch (e) {}
+    cfgSetTab(saved || 'pix');
   }
 
   /* ====== Enriquece linhas da página de Inscrições: nome completo + vaga ====== */

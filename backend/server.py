@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
+import asyncio
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
@@ -21,8 +22,10 @@ app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
 # Admin/tracking routes
-from admin_routes import admin_router, set_db, seed_admin, seed_pix_config
+from admin_routes import admin_router, set_db, seed_admin, seed_pix_config, auto_reminder_loop
+import emailer
 set_db(db)
+emailer.set_db(db)
 
 
 class StatusCheck(BaseModel):
@@ -98,6 +101,7 @@ app.include_router(admin_router)
 @app.on_event("startup")
 async def on_startup():
     await seed_admin()
+    asyncio.create_task(auto_reminder_loop())
     # PIX config seeding disabled: chave PIX deve ser cadastrada manualmente
     # pelo painel admin (Configurações). Se precisar re-habilitar seed, descomente:
     # await seed_pix_config()
