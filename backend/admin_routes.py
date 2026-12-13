@@ -592,7 +592,7 @@ async def get_email_settings(user=Depends(require_admin)):
         'from_email': s.get('email_from') or '',
         'from_name': s.get('email_from_name') or '',
         'reply_to': s.get('email_reply_to') or '',
-        'auto_reminder': bool(s.get('email_auto_reminder')),
+        'auto_reminder': bool(s.get('email_auto_reminder', True)),
         'default_from_name': EMAIL_FROM_NAME,
     }
 
@@ -648,7 +648,7 @@ async def auto_reminder_loop():
         try:
             await asyncio.sleep(60)
             s = await _db.settings.find_one({'_id': 'main'}) or {}
-            if not s.get('email_auto_reminder'):
+            if not s.get('email_auto_reminder', True):
                 continue
             limit = datetime.now(timezone.utc) - timedelta(minutes=20)
             doc = await _db.inscricoes.find_one(
