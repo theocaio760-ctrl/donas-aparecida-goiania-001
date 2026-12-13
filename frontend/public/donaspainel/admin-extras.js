@@ -211,9 +211,64 @@
       injectViewButtons();
       overrideExportButton();
     }
+    ensureReminderButton();
     if (isInscricoesPage()) {
       enrichInscriptionRows();
     }
+  }
+
+
+  /* ====== Botão "Enviar lembrete" (Inscrições) ====== */
+  var REMIND_ID = 'admin-extra-enviar-lembrete';
+  function ensureReminderButton() {
+    var existing = document.getElementById(REMIND_ID);
+    if (!isInscricoesPage()) { if (existing) existing.remove(); return; }
+    if (existing) return;
+    var target = null;
+    document.querySelectorAll('button').forEach(function (b) {
+      if ((b.textContent || '').trim().toLowerCase().indexOf('baixar dados') === 0) target = b;
+    });
+    if (!target || !target.parentElement) return;
+    var btn = document.createElement('button');
+    btn.id = REMIND_ID;
+    btn.type = 'button';
+    btn.className = target.className;
+    btn.setAttribute('data-testid', 'btn-enviar-lembrete');
+    btn.style.color = '#b45309';
+    btn.style.borderColor = '#f5c26b';
+    btn.innerHTML = '<span aria-hidden="true" style="margin-right:8px">&#9993;</span><span>Enviar lembrete</span>';
+    btn.addEventListener('click', function () { sendReminders(btn); });
+    target.parentElement.insertBefore(btn, target);
+  }
+
+  function sendReminders(btn) {
+    var token = getToken();
+    if (!token) { handleAuthError(401); return; }
+    if (!window.confirm('Enviar e-mail de lembrete de pagamento pendente para todos os inscritos com pagamento pendente?')) return;
+    var label = btn.lastElementChild;
+    var orig = label.textContent;
+    btn.disabled = true;
+    label.textContent = 'Enviando…';
+    fetch(API + '/admin/inscriptions/send-reminders', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token }
+    }).then(function (r) {
+      if (handleAuthError(r.status)) return null;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (!j) return;
+      window.alert('Lembretes enviados: ' + j.sent
+        + '\nSem e-mail válido: ' + j.skipped_no_email
+        + '\nJá lembrados na última hora: ' + j.skipped_recent
+        + '\nJá pagos: ' + j.skipped_paid
+        + '\nFalhas: ' + j.failed);
+    }).catch(function (e) {
+      window.alert('Erro ao enviar lembretes: ' + e.message);
+    }).then(function () {
+      btn.disabled = false;
+      label.textContent = orig;
+    });
   }
 
   /* ====== Enriquece linhas da página de Inscrições: nome completo + vaga ====== */

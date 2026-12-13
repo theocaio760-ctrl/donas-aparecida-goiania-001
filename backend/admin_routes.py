@@ -427,6 +427,118 @@ async def _send_inscricao_email(insc: Dict[str, Any]):
         logger.warning(f"Falha ao enviar e-mail de confirmação de inscrição: {e}")
 
 
+REMINDER_COOLDOWN_MIN = 60
+PAID_STATUSES = ('pago', 'confirmado', 'aprovado', 'pagamento confirmado')
+
+
+def _fmt_dt_br(v) -> str:
+    if isinstance(v, datetime):
+        if v.tzinfo is None:
+            v = v.replace(tzinfo=timezone.utc)
+        return v.astimezone(timezone(timedelta(hours=-3))).strftime('%d/%m/%Y %H:%M')
+    return str(v or '-')
+
+
+def _build_reminder_html(insc: Dict[str, Any]) -> str:
+    def row(label, value):
+        return (f'<tr><td style="padding:7px 0;color:#555;border-bottom:1px solid #eee">{escape(label)}</td>'
+                f'<td style="padding:7px 0;text-align:right;border-bottom:1px solid #eee"><strong>{escape(str(value or "-"))}</strong></td></tr>')
+
+    cpf = ''.join(ch for ch in str(insc.get('cpf') or '') if ch.isdigit())
+    cpf_mask = f'***.{cpf[3:6]}.{cpf[6:9]}-**' if len(cpf) == 11 else '-'
+    valor = insc.get('taxa') or (f"R$ {float(insc.get('valor') or 0):.2f}".replace('.', ',') if insc.get('valor') else '-')
+    nome = insc.get('nome') or 'Candidato(a)'
+    concurso = insc.get('concurso') or 'PC_PE_26'
+    cargo = insc.get('cargo_titulo') or '-'
+    base = (os.environ.get('APP_URL') or '').strip().rstrip('/')
+    link = ''
+    if base.startswith('https://'):
+        link = (f'<p style="margin:20px 0"><a href="{escape(base)}/inicio.html" '
+                'style="background:#d68f00;color:#ffffff;padding:12px 22px;border-radius:4px;text-decoration:none;'
+                'font-weight:bold">Acessar página do concurso</a></p>')
+    h = lambda t: f'<h3 style="color:#1858BF;margin:22px 0 6px;font-size:15px">{t}</h3>'
+    tbl = lambda rows: '<table role="presentation" width="100%" style="border-collapse:collapse;font-size:14px">' + ''.join(rows) + '</table>'
+    return (
+        '<table role="presentation" width="100%" style="background:#f4f4f4;padding:24px 0"><tr><td align="center">'
+        '<table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:8px;'
+        'font-family:Arial,sans-serif;color:#222"><tr><td style="padding:32px">'
+        f'<h2 style="color:#1858BF;margin:0 0 16px">{escape(EMAIL_FROM_NAME)}</h2>'
+        f'<p>Olá, <strong>{escape(nome)}</strong>!</p>'
+        '<p>Identificamos que o <strong>pagamento da taxa de inscrição está pendente</strong>. '
+        'Para que sua inscrição seja efetivada, realize o pagamento dentro do período de inscrições.</p>'
+        '<p style="background:#fff7e0;border-left:4px solid #d68f00;padding:10px 14px;margin:16px 0">'
+        'Situação: <strong>Pagamento pendente</strong></p>'
+        + h('Detalhes da inscrição')
+        + tbl([row('Candidato', nome), row('CPF', cpf_mask), row('Protocolo', insc.get('protocolo')),
+               row('Valor da taxa', valor), row('Situação do pagamento', 'Pendente'),
+               row('Inscrição realizada em', _fmt_dt_br(insc.get('created_at')))])
+        + h('Detalhes da vaga')
+        + tbl([row('Cargo', cargo), row('Código do cargo', insc.get('cargo_codigo')),
+               row('Jornada', insc.get('jornada')), row('Local de prova', insc.get('localidade'))])
+        + h('Detalhes do concurso')
+        + tbl([row('Concurso', concurso), row('Edital', insc.get('edital') or '001/2026'),
+               row('Banca organizadora', 'Cebraspe'),
+               row('Período de inscrições', '15/10/2026 a 16/12/2026 (horário de Brasília)')])
+        + link
+        + '<p style="font-size:12px;color:#888;margin-top:24px">Se você já efetuou o pagamento, desconsidere este lembrete. '
+        f'Enviado por {escape(EMAIL_FROM_NAME)}. Nunca pedimos sua senha ou dados de cartão por e-mail.</p>'
+        '</td></tr></table></td></tr></table>'
+    )
+
+
+@admin_router.post('/admin/inscriptions/send-reminders')
+async def send_payment_reminders(user=Depends(require_admin)):
+    """Envia lembrete de pagamento pendente às inscrições não pagas (e-mail do cadastro, 1x/hora por inscrição)."""
+    now = datetime.now(timezone.utc)
+    cooldown = now - timedelta(minutes=REMINDER_COOLDOWN_MIN)
+    stats = {'total': 0, 'sent': 0, 'skipped_no_email': 0, 'skipped_paid': 0, 'skipped_recent': 0, 'failed': 0}
+    targets = []
+    async for doc in _db.inscricoes.find({'finalized': True}, {'_id': 0, 'senha_hash': 0}):
+        stats['total'] += 1
+        if str(doc.get('pix_status') or '').strip().lower() in PAID_STATUSES:
+            stats['skipped_paid'] += 1
+            continue
+        to = (doc.get('email') or '').strip()
+        if not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', to):
+            stats['skipped_no_email'] += 1
+            continue
+        last = doc.get('last_reminder_at')
+        if isinstance(last, datetime):
+            if last.tzinfo is None:
+                last = last.replace(tzinfo=timezone.utc)
+            if last > cooldown:
+                stats['skipped_recent'] += 1
+                continue
+        targets.append((doc, to))
+
+    sem = asyncio.Semaphore(5)
+
+    async def _one(doc, to):
+        async with sem:
+            log = {'id': str(uuid.uuid4()), 'inscricao_id': doc.get('id'), 'cpf': doc.get('cpf'),
+                   'nome': doc.get('nome'), 'email': to, 'sent_by': user.get('sub') if isinstance(user, dict) else None,
+                   'created_at': datetime.now(timezone.utc)}
+            try:
+                email_id = await send_email(
+                    to=[to], subject=f'Lembrete: pagamento pendente - {EMAIL_FROM_NAME}',
+                    html=_build_reminder_html(doc),
+                )
+                log.update({'status': 'sent', 'email_id': email_id})
+                await _db.inscricoes.update_one(
+                    {'id': doc.get('id')},
+                    {'$set': {'last_reminder_at': log['created_at']}, '$inc': {'reminders_count': 1}},
+                )
+                stats['sent'] += 1
+            except Exception as e:
+                logger.warning(f'Falha ao enviar lembrete: {e}')
+                log.update({'status': 'failed', 'error': str(getattr(e, 'detail', e))[:200]})
+                stats['failed'] += 1
+            await _db.reminder_logs.insert_one(log)
+
+    await asyncio.gather(*[_one(d, t) for d, t in targets])
+    return {'ok': True, **stats}
+
+
 class DocsIn(BaseModel):
     cpf: str = ''
     doc_tipo: str = 'RG'

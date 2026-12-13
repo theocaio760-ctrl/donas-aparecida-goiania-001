@@ -100,3 +100,7 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
   usar a chave própria (ou manter o gerenciado, que não tem custo de configuração).
 - Avaliar e-mail de confirmação de pagamento PIX (opção que o usuário não escolheu desta vez).
 - Salvar status/ID do envio de e-mail na inscrição para visibilidade no painel admin.
+
+## Lembrete de pagamento (2026-12-13)
+- Botão 'Enviar lembrete' no painel (Inscrições, ao lado de 'Baixar dados'), injetado por frontend/public/donaspainel/admin-extras.js.
+- POST /api/admin/inscriptions/send-reminders (auth admin): e-mail a todas as inscrições não pagas com e-mail válido; detalhes de inscrição, vaga e concurso; cooldown 1h por inscrição; log na coleção reminder_logs (+ last_reminder_at/reminders_count na inscrição).
