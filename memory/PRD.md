@@ -62,7 +62,8 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 ## Feature adicionada: e-mail de confirmação de inscrição (2026-12-13)
 - `email_init` chamado — `EMERGENT_EMAIL_KEY` provisionada no ambiente do backend (sem custo/chave
   do usuário; cobrado no saldo Emergent do dono do app).
-- `backend/emailer.py`: `send_email()`, `EMAIL_FROM_NAME = "Concurso PM MA 2026"`.
+- `backend/emailer.py`: `send_email()`, `EMAIL_FROM_NAME = "Concurso PC PE 2026"` (atualizado no
+  rebranding).
 - `backend/email_guard.py`: `_assert_safe_email` (guard padrão, G2/G3), não remover.
 - Hook em `admin_routes.py::track_registration`: quando uma inscrição é finalizada pela
   primeira vez (`new_inscricao` True) e há e-mail válido, dispara `_send_inscricao_email()`
@@ -73,7 +74,18 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
   Accepted), não duplicação em reenvio, e-mail vazio/inválido não dispara envio, regressão de
   endpoints existentes (login, dashboard, CEP, PIX generate) ok.
 
+## Bug fix: rota do painel "sumida" (2026-12-13)
+- Usuário reportou não localizar a rota do painel admin. RCA: a rota `/farpapainel` nunca mudou;
+  o build estático pré-compilado do painel (`frontend/public/farpapainel/static/js/main.*.js` e
+  `index.html`) ainda tinha "Concurso PM MA 26" hardcoded (leftover do rebranding anterior),
+  inconsistente com o resto do site já em PC PE 26 — isso confundiu o usuário.
+- Corrigido via substituição literal de string no bundle minificado (7 ocorrências) e no
+  `<title>` do `index.html` do painel. Validado via testing_agent (browser): login, dashboard,
+  navegação lateral e página de documentos mostram "Concurso PC PE 26" corretamente, 100% pass.
+
 ## Pendências conhecidas (baixa prioridade, não bloqueantes)
+- Aviso de console não-bloqueante no dashboard: Recharts "width(-1)/height(-1)" no primeiro
+  render (gráficos renderizam normalmente depois).
 - Sem rate-limit dedicado no endpoint público `/track/registration` para envio de e-mail
   (mitigado parcialmente pela dedupe cpf+cargo_codigo).
 - `email_id` do provedor não é salvo na inscrição (admin não vê status de envio no painel).
