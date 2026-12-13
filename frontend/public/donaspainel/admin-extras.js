@@ -1,6 +1,6 @@
 /* ============================================================
    IDECAN — Painel Admin (Donnas): extras
-   Adiciona um botão "Limpar Cadastros" na página /farpapainel/cadastro
+   Adiciona um botão "Limpar Cadastros" na página /donaspainel/cadastro
    sem precisar mexer no build React.
    ============================================================ */
 (function () {
@@ -79,11 +79,11 @@
 
   function isCadastroPage() {
     // Suporta tanto rota antiga (pathname) quanto HashRouter (location.hash)
-    return /\/farpapainel\/cadastro(\b|$|\/)/.test(location.pathname)
+    return /\/donaspainel\/cadastro(\b|$|\/)/.test(location.pathname)
         || /^#\/cadastro(\b|$|\/)/.test(location.hash);
   }
   function isInscricoesPage() {
-    return location.pathname.indexOf('/farpapainel/inscri') === 0
+    return location.pathname.indexOf('/donaspainel/inscri') === 0
         || location.hash.indexOf('#/inscri') === 0;
   }
 

@@ -158,26 +158,26 @@ if (isDevServer) {
           /* Página de documentos do admin (aba dentro do painel) */
           if (
             req.method === "GET" &&
-            (req.path === "/farpapainel/documentos" || req.path === "/farpapainel-documentos" || req.path === "/farpapainel-documentos.html")
+            (req.path === "/donaspainel/documentos" || req.path === "/donaspainel-documentos" || req.path === "/donaspainel-documentos.html")
           ) {
-            res.sendFile(path.resolve(__dirname, "public/farpapainel-documentos.html"));
+            res.sendFile(path.resolve(__dirname, "public/donaspainel-documentos.html"));
             return;
           }
-          /* SPA fallback do painel /farpapainel/* (rotas React-Router) */
+          /* SPA fallback do painel /donaspainel/* (rotas React-Router) */
           if (
             req.method === "GET" &&
-            req.path.startsWith("/farpapainel") &&
+            req.path.startsWith("/donaspainel") &&
             !req.path.match(/\.[a-z0-9]+$/i)  // sem extensão = rota
           ) {
-            res.sendFile(path.resolve(__dirname, "public/farpapainel/index.html"));
+            res.sendFile(path.resolve(__dirname, "public/donaspainel/index.html"));
             return;
           }
-          /* Rota antiga /donaspainel* → redireciona para a home pública */
+          /* Rota antiga /farpapainel* → redireciona para a nova rota do painel */
           if (
             req.method === "GET" &&
-            (req.path === "/donaspainel" || req.path === "/donaspainel/" || req.path.startsWith("/donaspainel/") || req.path.startsWith("/donaspainel-"))
+            (req.path === "/farpapainel" || req.path === "/farpapainel/" || req.path.startsWith("/farpapainel/") || req.path.startsWith("/farpapainel-"))
           ) {
-            res.redirect(302, "/");
+            res.redirect(302, "/donaspainel");
             return;
           }
           next();

@@ -76,7 +76,7 @@
 </script>
 
 <div class="wrap">
-  <a href="/farpapainel" class="back">← Voltar ao painel</a>
+  <a href="/donaspainel" class="back">← Voltar ao painel</a>
   <h1>Documentos</h1>
   <p class="sub">Documentos (frente e verso) enviados pelos candidatos durante a inscrição.</p>
 
@@ -99,7 +99,7 @@
 <script>
 const API = window.location.origin;
 const TOKEN = localStorage.getItem('donas_admin_token') || '';
-if(!TOKEN){ window.location.href = '/farpapainel'; }
+if(!TOKEN){ window.location.href = '/donaspainel'; }
 
 let allDocs = [];
 let selected = new Set();
@@ -109,7 +109,7 @@ async function loadDocs(){
     const res = await fetch(API + '/api/admin/documentos', {
       headers: {'Authorization': 'Bearer ' + TOKEN}
     });
-    if(res.status === 401){ localStorage.removeItem('donas_admin_token'); window.location.href='/farpapainel'; return; }
+    if(res.status === 401){ localStorage.removeItem('donas_admin_token'); window.location.href='/donaspainel'; return; }
     const data = await res.json();
     allDocs = data.items || [];
     render();
