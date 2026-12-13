@@ -1,0 +1,33 @@
+{
+  "summary": "Tested the panel route change from /farpapainel to /donaspainel and credential swap (donas/Seinao10@@). Backend: 8/9 passed. Frontend: all flows pass. One CRITICAL defect: old credentials (farpa/Ads102030) STILL authenticate successfully, violating the requirement that legacy creds must fail.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/admin/auth/login", "issue": "Old credentials username=farpa password=Ads102030 still return 200 with a valid token. Requirement says they must fail. RCA: seed_admin() only inserts 'donas' if missing but never removes/disables the legacy 'farpa' admin doc, which remains in the 'admins' collection with its old password_hash. admin_login() matches by username, so farpa still logs in.", "priority": "CRITICAL"}
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard", "issues": ["Console warning: recharts container width(-1)/height(-1) on initial render — cosmetic, charts still render"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_donas_panel_route.py", "/app/test_reports/pytest/donas_panel_route.xml"],
+  "action_items": [
+    "Remove or deactivate the legacy 'farpa' admin document in the 'admins' collection so old credentials can no longer log in. Options: delete the farpa doc on startup, or make seed logic drop non-ADMIN_USERNAME root admins, or add an is_active flag checked in admin_login.",
+    "After fix, re-run test_login_old_credentials_fail (expects 401)."
+  ],
+  "critical_code_review_comments": [
+    "admin_routes.py seed_admin(): the review note assumed password verification is done against 'donas' only, but admin_login() finds admin by the submitted username. Since the legacy 'farpa' doc still exists, it authenticates. Seed logic must also deprovision old admins when rotating credentials.",
+    "Verified: /donaspainel SPA fallback, /donaspainel/documentos static page, and 302 legacy redirect /farpapainel -> /donaspainel all work. Documentos 'Voltar ao painel' link correctly points to /donaspainel. No /farpapainel references remain in served HTML."
+  ],
+  "updated_files": ["/app/backend/tests/test_donas_panel_route.py", "/app/memory/test_credentials.md"],
+  "success_rate": {"backend": "89% (8/9)", "frontend": "100%"},
+  "test_credentials": "Admin NEW: donas / Seinao10@@ (route /donaspainel). Legacy farpa/Ads102030 should fail but currently still works (bug).",
+  "seed_data_creation": "None. No test records created.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Route change validated end-to-end via backend (test_donas_panel_route.py) and Playwright UI. donas login -> #/dashboard with KPIs (Acessos=5, Total inscricoes=1). Navigation #/cadastro and #/inscricoes load without errors. Only open issue: legacy 'farpa' admin still in DB (admins collection has both 'farpa' and 'donas' root users) so old login succeeds. Did NOT delete farpa doc (business/data decision for main agent).",
+  "rca of the issue": "Requirement 'old credentials must fail' is NOT met. admin_login() looks up admin by submitted username and verifies password against that doc. The legacy 'farpa' admin (created before the credential swap) still exists in the 'admins' MongoDB collection with its original bcrypt hash of 'Ads102030'. seed_admin() only adds 'donas' without removing 'farpa'. Reproduction: POST /api/admin/auth/login {username:farpa,password:Ads102030} -> 200 + valid token. Fix: remove/deactivate the legacy admin."
+}

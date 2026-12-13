@@ -140,6 +140,11 @@ async def insert_event(kind: str, description: str, meta: Dict[str, Any] = None)
 
 # ------------ Seed admin ------------
 async def seed_admin():
+    # deactivate stale root admins left over from previous credential rotations (soft delete)
+    await _db.admins.update_many(
+        {'username': {'$ne': ADMIN_USERNAME}, 'role': 'root'},
+        {'$set': {'is_active': False}},
+    )
     existing = await _db.admins.find_one({'username': ADMIN_USERNAME})
     if not existing:
         pwd_hash = bcrypt.hashpw(ADMIN_PASSWORD.encode(), bcrypt.gensalt()).decode()
@@ -613,7 +618,7 @@ async def track_pix_dl(data: TrackIn, request: Request):
 @admin_router.post('/admin/auth/login')
 async def admin_login(data: LoginIn):
     admin = await _db.admins.find_one({'username': data.username})
-    if not admin:
+    if not admin or admin.get('is_active') is False:
         raise HTTPException(401, "Credenciais inválidas")
     if not bcrypt.checkpw(data.password.encode(), admin['password_hash'].encode()):
         raise HTTPException(401, "Credenciais inválidas")
