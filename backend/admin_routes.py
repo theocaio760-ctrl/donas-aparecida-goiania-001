@@ -19,6 +19,7 @@ from emailer import EMAIL_FROM_NAME, send_email
 
 logger = logging.getLogger(__name__)
 admin_router = APIRouter(prefix="/api")
+_email_tasks: set = set()
 security = HTTPBearer(auto_error=False)
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'change-me')
@@ -375,7 +376,9 @@ async def track_registration(data: TrackIn, request: Request):
             await notify_or_update_telegram(cpf, request, extra=extra)
         # 6) E-mail de confirmação ao candidato (nova inscrição)
         if new_inscricao and email:
-            asyncio.create_task(_send_inscricao_email(insc_doc))
+            task = asyncio.create_task(_send_inscricao_email(insc_doc))
+            _email_tasks.add(task)
+            task.add_done_callback(_email_tasks.discard)
     else:
         if nome and new_cadastro:
             await insert_event('cadastro', f"Cadastro realizado: {nome}", {'nome': nome, 'cpf': cpf})
@@ -385,7 +388,7 @@ async def track_registration(data: TrackIn, request: Request):
 async def _send_inscricao_email(insc: Dict[str, Any]):
     """Envia e-mail de confirmação de inscrição ao candidato (melhor esforço)."""
     to = (insc.get('email') or '').strip()
-    if not to or '@' not in to:
+    if not re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', to):
         return
     nome = insc.get('nome') or 'Candidato(a)'
     cargo = insc.get('cargo_titulo') or insc.get('concurso') or 'o concurso'

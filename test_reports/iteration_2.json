@@ -1,0 +1,30 @@
+{
+  "summary": "Backend-only test of the inscription confirmation email (Emergent managed email) plus regression checks on core endpoints. 13/13 pytest tests passed. A new finalized inscription with email delivered@resend.dev returned {ok:true}, created the inscricoes document and produced exactly one 'POST .../api/v1/email/send \"HTTP/1.1 202 Accepted\"' log line. Re-sending the same cpf+cargo_codigo did not send again and kept 1 document. Empty email and invalid email ('not-an-email') returned 200 and sent nothing. Health, admin login (farpa), wrong-password rejection, /inicio.html, /farpapainel (HTTP 200), dashboard KPIs (with auth / 401-403 without), CEP lookup and PIX generate all behave correctly. PIX generate returns 400 'Chave PIX não configurada' because no PIX key is set in settings; this is expected for this env.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/track/registration", "issue": "This endpoint needs no login and has no app-side rate limit. Anyone can make the app send a 'Concurso PM MA 2026' email to any address just by changing cpf/cargo_codigo, with attacker-controlled 'nome' and 'cargo_titulo' text (HTML-escaped) in the body. This is acceptable for a public signup form but can be abused for spam/phishing and will burn the email quota (~10 sends per 10 min)."},
+      {"endpoint": "POST /api/track/registration", "issue": "The provider's email id is not saved on the inscricao, and failures are only logged as warnings. The admin panel cannot tell whether a confirmation email was sent."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_inscricao_email.py", "/app/test_reports/pytest/pytest_email.xml"],
+  "action_items": [
+    "Optional: add a simple per-IP/per-email rate limit on email sending from /api/track/registration",
+    "Optional: save the email_id/send status on the inscricao document so admins can see it"
+  ],
+  "critical_code_review_comments": [
+    "The email template is clean: no links/forms/inputs, user values are HTML-escaped, the footer names the app, there is an idempotency key per inscricao id, and the subject is 'Inscrição confirmada - Concurso PM MA 2026'.",
+    "Request body fields such as to/subject/html are ignored. The recipient comes only from extra.email, which is the intended behavior for a self-registration confirmation.",
+    "The asyncio.create_task result is not kept. Python may garbage-collect tasks that nothing references; keep a reference in a set for robustness.",
+    "admin_routes.py is 1767 lines and should be split into modules.",
+    "The email check is only `'@' in to`. 'a@b' would pass and be sent to the provider (the provider rejects it with 422, which is caught)."
+  ],
+  "updated_files": ["/app/backend/tests/test_inscricao_email.py"],
+  "success_rate": {"backend": "100%", "frontend": "N/A (backend only)"},
+  "seed_data_creation": "Test inscricoes/cadastros/registrations created with random CPFs starting with 997/998/999 and TEST_ names. All were removed after the run by exact CPF filter. Telegram was disabled in settings, so no Telegram messages were sent. 1 email went to delivered@resend.dev.",
+  "test_credentials": "/app/memory/test_credentials.md is missing. Used the briefing credentials farpa / Ads102030.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run pytest /app/backend/tests/test_inscricao_email.py. Email sends are checked by counting the 202 line in /var/log/supervisor/backend.err.log. Calling it repeatedly may hit the email rate limit (429 logged as a warning, endpoint still 200). The PIX key is not configured, so /api/pix/generate returns 400."
+}
