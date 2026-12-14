@@ -1,0 +1,35 @@
+{
+  "summary": "The PDF-document fix described in the review request is NOT in the codebase. grep for 'frente_pdf'/'doc-pdf' across backend/frontend returns nothing; admin_routes.py listar_documentos (2029) still returns only has_frente/has_verso, and donaspainel-documentos.html (lines 137-138, last modified Dec 14 13:05) still renders <img class='doc-thumb'> for both sides. Bug reproduced: the real record DONAS SILVA SANTOS (07370293238, read-only) shows a broken image for Frente (naturalWidth=0) and 0 a.doc-thumb.pdf tiles. Backend: inserted TEST cadastro cpf 11144477735 directly in Mongo -> 3/4 pass: /frente?token returns application/pdf with exact bytes, /verso returns image/jpeg, ZIP contains frente.pdf + verso.jpg. FAILED: list lacks frente_pdf/verso_pdf. The test cadastro was deleted by its _id (count verified 0) and no other records were touched. The browser PDF tile / new-tab / modal checks were not run on the TEST row because the feature does not exist.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/admin/documentos", "issue": "Response items lack frente_pdf / verso_pdf booleans (fix not implemented)", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/admin/documentos/download-zip", "issue": "Duplicate line `elif 'pdf' in header: ext = 'pdf'` (admin_routes.py 2136-2137); harmless"}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "donaspainel-documentos.html row render", "issue": "PDF documents are still rendered as <img>, which shows a broken image. There is no a.doc-thumb.pdf tile, no data-testid doc-pdf-frente/doc-pdf-verso, and no target=_blank link", "selector": "img.doc-thumb[alt=Frente]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_documentos_pdf.py", "/app/test_reports/pytest/documentos_pdf.xml"],
+  "action_items": [
+    "Implement in listar_documentos: 'frente_pdf': frente.startswith('data:application/pdf'), 'verso_pdf': verso.startswith('data:application/pdf')",
+    "In donaspainel-documentos.html, add a thumb(d, tipo) helper: if d[tipo+'_pdf'], render <a class='doc-thumb pdf' data-testid='doc-pdf-'+tipo href=url(tipo) target='_blank' rel='noopener'>PDF</a> with red styling; otherwise render the existing <img> that opens the modal",
+    "Make sure the edits are actually saved to disk, then retest"
+  ],
+  "critical_code_review_comments": [
+    "get_documento_arquivo takes `user=None` as a plain parameter, so a query string ?user=x skips JWT validation. Use Optional header auth or remove the parameter",
+    "The JWT goes in the URL query (?token=) and leaks into logs/history. Acceptable for an admin panel, but consider short-lived signed URLs"
+  ],
+  "updated_files": ["/app/backend/tests/test_documentos_pdf.py"],
+  "success_rate": {"backend": "75%", "frontend": "0% (PDF tile feature absent)"},
+  "seed_data_creation": "TEST cadastro cpf 11144477735 is inserted by the test fixture and deleted by _id in teardown (verified removed).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run: REACT_APP_BACKEND_URL=... pytest backend/tests/test_documentos_pdf.py -p no:xdist -o addopts=''. The fixture refuses to run if cpf 11144477735 already exists. The real record 07370293238 has a PDF front: use it read-only to verify the PDF tile in the browser.",
+  "rca of the issue": "The PDF is stored as a data:application/pdf data URL. The file endpoint correctly serves application/pdf, but the page always uses <img src>, and browsers cannot render a PDF in <img>, so a broken icon appears. The list API gives the frontend no type info to branch on."
+}

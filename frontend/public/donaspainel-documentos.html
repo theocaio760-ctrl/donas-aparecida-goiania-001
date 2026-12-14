@@ -26,6 +26,7 @@
   tr:last-child td{border-bottom:none}
   tr:hover{background:#faf7ff}
   .doc-thumb{width:60px;height:60px;object-fit:cover;border:1px solid #dcd4e8;border-radius:6px;cursor:pointer;background:#f0eaf7;display:inline-block}
+  .doc-thumb.pdf{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#b91c1c;font-size:11px;font-weight:700;text-decoration:none;background:#fef2f2;border-color:#fecaca}
   .doc-thumb.empty{display:inline-flex;align-items:center;justify-content:center;color:#c4b8d9;font-size:11px}
   .badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#e8def7;color:#5b3d95}
   .empty-state{text-align:center;padding:60px 20px;color:#8a7fa3;font-size:14px}
@@ -134,8 +135,8 @@ function render(){
       <td><input type="checkbox" ${cs} onchange="toggleSel('${d.cpf}', this.checked)" data-testid="chk-${d.cpf}"></td>
       <td><strong>${escapeHtml(d.nome)}</strong><br><span style="color:#8a7fa3;font-size:11px">${escapeHtml(d.cpf)}</span></td>
       <td><span class="badge">${escapeHtml(d.doc_tipo)}</span></td>
-      <td>${d.has_frente ? `<img class="doc-thumb" src="${url('frente')}" onclick="verGrande(this.src)" alt="Frente">` : '<span class="doc-thumb empty">—</span>'}</td>
-      <td>${d.has_verso ? `<img class="doc-thumb" src="${url('verso')}" onclick="verGrande(this.src)" alt="Verso">` : '<span class="doc-thumb empty">—</span>'}</td>
+      <td>${thumb(d.has_frente, d.frente_pdf, url('frente'), 'Frente')}</td>
+      <td>${thumb(d.has_verso, d.verso_pdf, url('verso'), 'Verso')}</td>
     </tr>`;
   }).join('');
   el.innerHTML = `<table>
@@ -187,6 +188,11 @@ async function baixarZip(body){
   }catch(e){ alert('Erro ao baixar: ' + e.message); }
 }
 
+function thumb(has, isPdf, href, alt){
+  if(!has) return '<span class="doc-thumb empty">—</span>';
+  if(isPdf) return `<a class="doc-thumb pdf" href="${href}" target="_blank" rel="noopener" data-testid="doc-pdf-${alt.toLowerCase()}" title="Abrir PDF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>PDF</a>`;
+  return `<img class="doc-thumb" src="${href}" onclick="verGrande(this.src)" alt="${alt}">`;
+}
 function verGrande(src){
   document.getElementById('modal-img').src = src;
   document.getElementById('modal').classList.add('show');

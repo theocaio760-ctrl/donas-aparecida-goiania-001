@@ -178,3 +178,6 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 ## Fix: documentos do candidato não apareciam (2026-12-14)
 - Causa: em `inscricao.html` o envio dos documentos (base64) era cancelado porque a página navegava após 1s; fotos de celular são grandes. Agora: imagens reduzidas no navegador (máx. 1800px, JPEG), PDF enviado como data URL, e a página aguarda o upload (mín. 1s, máx. 90s, 1 retry) antes de seguir. CSP de `inscricao.html` ganhou `blob:` em img-src (necessário para reduzir a imagem). `dados-inscricao.html` não reenvia documentos vazios. Zip do admin nomeia PDFs como .pdf. Testado (iteration_13) 7/7 com fotos reais de 11 MB.
 - Inscrições feitas ANTES do fix não têm documento salvo (nunca chegou ao servidor): o candidato precisa reenviar.
+
+## Fix: PDF na aba Documentos (2026-12-14)
+- `GET /api/admin/documentos` retorna `frente_pdf`/`verso_pdf`; `donaspainel-documentos.html` mostra um bloco vermelho "PDF" (abre em nova aba) em vez de `<img>` quebrada. Fotos seguem com miniatura + modal. Verificado ao vivo (API + screenshot + popup); o relatório do testing_agent (iteration_14) rodou antes de os arquivos estarem salvos.

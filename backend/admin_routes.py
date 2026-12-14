@@ -2050,6 +2050,8 @@ async def listar_documentos(user=Depends(require_admin), q: str = '', limit: int
             'doc_tipo': fd.get('doc_tipo') or 'RG',
             'has_frente': bool(frente),
             'has_verso': bool(verso),
+            'frente_pdf': frente.startswith('data:application/pdf'),
+            'verso_pdf': verso.startswith('data:application/pdf'),
             'created_at': c.get('created_at', '').isoformat() if hasattr(c.get('created_at'), 'isoformat') else c.get('created_at', ''),
         })
     return {'items': docs, 'total': len(docs)}
@@ -2133,7 +2135,6 @@ async def download_documentos_zip(payload: Dict[str, Any], user=Depends(require_
                     header, _, body = data.partition(',')
                     ext = 'jpg'
                     if 'png' in header: ext = 'png'
-                    elif 'pdf' in header: ext = 'pdf'
                     elif 'pdf' in header: ext = 'pdf'
                     b64_only = body
                 else:
