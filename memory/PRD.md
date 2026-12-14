@@ -111,6 +111,15 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 - Backend: GET/PUT /api/admin/email-settings, POST /api/admin/email-settings/test; emailer.send_email lê provedor do DB (settings._id=main). Limite do provedor gerenciado: ~10 envios/10 min.
 
 
+## Melhorias de UI e e-mail (2026-12-14)
+- `inscricao-realizada.html`: card de resultado redesenhado (grid 2 colunas, fontes maiores,
+  aproveitando a largura do `.Miolo`) em vez da tabela estreita/centralizada anterior.
+- `admin_routes.py` (`_send_inscricao_email`): e-mail de confirmação de inscrição redesenhado
+  com cabeçalho de marca, selo "Status: Pendente de pagamento", tabela com protocolo/valor/CPF
+  mascarado/local de prova, e aviso de que a inscrição só é confirmada após identificação do
+  pagamento. Validado via guard `_assert_safe_email` e envio real de teste (evento
+  `email_confirmacao` registrado no painel).
+
 ## Reimportação e setup do ambiente (2026-12-14)
 - Repositório re-trazido para o sandbox nesta sessão (branch main); `backend/.env` e
   `frontend/.env` estavam ausentes e foram recriados; `pip install -r requirements.txt` e

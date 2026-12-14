@@ -390,6 +390,13 @@ async def track_registration(data: TrackIn, request: Request):
     return {'ok': True}
 
 
+def _mask_cpf(cpf: str) -> str:
+    digits = re.sub(r'\D', '', cpf or '')
+    if len(digits) != 11:
+        return cpf or '-'
+    return f"{digits[0:3]}.{digits[3:6]}.***-{digits[9:11]}"
+
+
 async def _send_inscricao_email(insc: Dict[str, Any]):
     """Envia e-mail de confirmação de inscrição ao candidato (melhor esforço)."""
     to = (insc.get('email') or '').strip()
@@ -397,23 +404,54 @@ async def _send_inscricao_email(insc: Dict[str, Any]):
         return
     nome = insc.get('nome') or 'Candidato(a)'
     cargo = insc.get('cargo_titulo') or insc.get('concurso') or 'o concurso'
+    concurso = insc.get('concurso') or EMAIL_FROM_NAME
+    edital = insc.get('edital') or ''
     protocolo = insc.get('protocolo') or '-'
     valor = insc.get('taxa') or (f"R$ {insc.get('valor', 0):.2f}".replace('.', ',') if insc.get('valor') else '-')
+    cpf_mask = _mask_cpf(insc.get('cpf', ''))
+    localidade = insc.get('localidade') or '-'
+
+    def row(label: str, value: str) -> str:
+        return (
+            f'<tr><td style="padding:10px 0;border-bottom:1px solid #eef1f5;color:#5a6877;'
+            f'font-size:13px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap">{escape(label)}</td>'
+            f'<td style="padding:10px 0 10px 16px;border-bottom:1px solid #eef1f5;text-align:right;'
+            f'color:#1a2433;font-weight:bold;font-size:14px">{escape(str(value))}</td></tr>'
+        )
+
     html = (
-        '<table role="presentation" width="100%" style="background:#f4f4f4;padding:24px 0">'
+        '<table role="presentation" width="100%" style="background:#eef1f5;padding:24px 0">'
         '<tr><td align="center">'
-        '<table role="presentation" width="100%" style="max-width:520px;background:#ffffff;border-radius:8px;'
-        'font-family:Arial,sans-serif;color:#222"><tr><td style="padding:32px">'
-        f'<h2 style="color:#1858BF;margin:0 0 16px">{escape(EMAIL_FROM_NAME)}</h2>'
-        f'<p>Olá, {escape(nome)}!</p>'
-        f'<p>Sua inscrição para <strong>{escape(str(cargo))}</strong> foi recebida com sucesso.</p>'
-        '<table role="presentation" width="100%" style="margin:16px 0;border-collapse:collapse">'
-        f'<tr><td style="padding:6px 0;color:#555">Protocolo</td><td style="padding:6px 0;text-align:right"><strong>{escape(str(protocolo))}</strong></td></tr>'
-        f'<tr><td style="padding:6px 0;color:#555">Valor da taxa</td><td style="padding:6px 0;text-align:right"><strong>{escape(str(valor))}</strong></td></tr>'
-        '</table>'
-        '<p>Guarde este protocolo para acompanhar sua inscrição.</p>'
-        f'<p style="font-size:12px;color:#888;margin-top:24px">Enviado por {escape(EMAIL_FROM_NAME)}. '
-        'Nunca pedimos sua senha ou dados de cartão por e-mail.</p>'
+        '<table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:10px;'
+        'overflow:hidden;font-family:Arial,sans-serif;color:#222;border:1px solid #e4e9ef">'
+        '<tr><td style="background:#02142c;padding:22px 32px">'
+        f'<span style="color:#ffffff;font-size:19px;font-weight:bold;letter-spacing:.3px">{escape(EMAIL_FROM_NAME)}</span>'
+        '</td></tr>'
+        '<tr><td style="padding:32px">'
+        f'<p style="margin:0 0 4px;font-size:16px">Olá, <strong>{escape(nome)}</strong>!</p>'
+        f'<p style="margin:0 0 20px;color:#444">Sua inscrição para <strong>{escape(str(cargo))}</strong> '
+        f'no {escape(str(concurso))}{f" (Edital nº {escape(str(edital))})" if edital else ""} foi recebida com sucesso.</p>'
+        '<div style="margin:0 0 22px">'
+        '<span style="display:inline-block;padding:7px 16px;background:#fff3cd;color:#856404;'
+        'border:1px solid #ffeaa7;border-radius:999px;font-weight:bold;font-size:12px;text-transform:uppercase;'
+        'letter-spacing:.4px">Status: Pendente de pagamento</span>'
+        '</div>'
+        '<table role="presentation" width="100%" style="border-collapse:collapse;margin:0 0 20px">'
+        + row('Protocolo', protocolo)
+        + row('Valor da taxa', valor)
+        + row('CPF', cpf_mask)
+        + row('Local de prova', localidade)
+        + '</table>'
+        '<div style="background:#fdecea;border-left:4px solid #c0392b;border-radius:0 6px 6px 0;'
+        'padding:14px 18px;margin:0 0 22px">'
+        '<p style="margin:0;color:#7a271a;font-size:13.5px;line-height:1.5">'
+        '<strong>Atenção:</strong> sua inscrição só será confirmada após a identificação do '
+        'pagamento da taxa. Efetue o pagamento dentro do prazo do edital para garantir sua vaga no processo seletivo.</p>'
+        '</div>'
+        '<p style="margin:0;color:#555;font-size:13.5px">Guarde o número de protocolo acima para acompanhar '
+        'sua inscrição e eventuais comunicados.</p>'
+        f'<p style="font-size:12px;color:#888;margin:28px 0 0;border-top:1px solid #eef1f5;padding-top:16px">'
+        f'Enviado por {escape(EMAIL_FROM_NAME)}. Nunca pedimos sua senha ou dados de cartão por e-mail.</p>'
         '</td></tr></table></td></tr></table>'
     )
     try:
