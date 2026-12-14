@@ -111,6 +111,20 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 - Backend: GET/PUT /api/admin/email-settings, POST /api/admin/email-settings/test; emailer.send_email lê provedor do DB (settings._id=main). Limite do provedor gerenciado: ~10 envios/10 min.
 
 
+## E-mails e botão de pagamento por token (2026-12-14)
+- Removida a logo de terceiros (Cebraspe) e a barra azul pesada dos e-mails de confirmação e
+  lembrete (proibido pelas regras de segurança de e-mail — logo de terceiros não pode ser usada);
+  novo template neutro (`_email_shell`) com cabeçalho em texto e linha fina de destaque.
+- E-mail de lembrete ganhou botão "Pagar Inscrição" (só nesse e-mail), linkando para
+  `APP_URL/pagamento-pix?t=<id da inscrição>`. Novo endpoint público `GET /api/public/inscricao/{token}`
+  (sem autenticação, protegido apenas pelo UUID aleatório) devolve nome/cpf/cargo/valor/protocolo
+  para pré-popular a página de pagamento.
+- `pagamento-pix.html`: agora lê `?t=` e busca dados reais via esse endpoint antes de gerar o PIX;
+  corrigido bug legado onde o valor da taxa aparecia fixo em R$250,00 em vez do valor real da vaga.
+- `APP_URL` adicionado a `backend/.env`. Testado 100% (backend+frontend) via testing_agent
+  (iteration_7.json): e-mails passam no guard `_assert_safe_email`, endpoint público 200/404 ok,
+  fluxo completo e2e confirma QR real com valor correto, regressão do fluxo sem token ok.
+
 ## Melhorias de UI e e-mail (2026-12-14)
 - `inscricao-realizada.html`: card de resultado redesenhado (grid 2 colunas, fontes maiores,
   aproveitando a largura do `.Miolo`) em vez da tabela estreita/centralizada anterior.

@@ -1,0 +1,35 @@
+{
+  "summary": "Tested the neutral email templates (confirmation + reminder), the public GET /api/public/inscricao/{token} endpoint, and the pre-filled /pagamento-pix flow via ?t=<id> (plus sessionStorage regression). 13/13 backend tests pass and both frontend flows pass. The previously-known bug (hardcoded R$250 instead of real value) is confirmed FIXED: /pagamento-pix?t=<id> loads the real inscricao value.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/pagamento-pix page header", "issues": ["The page (not the email) still shows the Cebraspe logo in the top-left site header. The logo-removal request was scoped to EMAILS only, so this is likely intentional for the simulated site, but flagging for awareness."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_email_payment_link.py",
+    "/app/test_reports/pytest/pytest_email_payment.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "admin_routes.py is ~1700 lines — the 3 near-identical PIX tracking endpoints (track_pix_gen / track_pix_copied / track_pix_dl, ~lines 814-935) duplicate ~40 lines each; recommend extracting a shared helper (DRY).",
+    "Reminder button is correctly gated on APP_URL.startswith('https://') and insc.get('id'); if APP_URL were unset the button silently disappears — acceptable fail-safe but worth a log/alert.",
+    "Public endpoint /api/public/inscricao/{token} is unauthenticated and returns name+full CPF+protocolo. CPF is returned unmasked (needed by the payment page to build the PIX), so the token (random uuid4) is the only protection — acceptable for this use case but note it's a PII exposure vector if a token leaks."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_email_payment_link.py"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "Admin: donas / Seinao10@@ (not needed for this feature). Test recipient: delivered@resend.dev",
+  "seed_data_creation": "Created and DELETED temporary TEST inscricoes (CPF 39053344705, cargo_codigo 202/303/404, protocols PROT-*-TEST). All removed at end; DB now contains only the original real inscricao (XANANA). CPF 39053344705 confirmed fully cleaned up.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "main_agent_can_self_test": false,
+  "context_for_next_testing_agent": "Reusable regression suite at /app/backend/tests/test_email_payment_link.py (loads backend/.env + frontend/.env automatically, wires motor _db, patches send_email/insert_event to capture email HTML without sending or polluting the events feed). It creates a TEST inscricao via /api/track/registration and cleans it up. NOTE: review request mentioned host mailer-sandbox-1--07gvozb3 but actual REACT_APP_BACKEND_URL / APP_URL is https://b57b732d-14cc-4db3-a2ca-c38148e33d9a.preview.emergentagent.com — use the env value.",
+  "rca of the issue": "N/A — feature works as specified. Verified: (1) confirmation email = neutral header (brand text only), no <img>/logo, 'Status: Pendente de pagamento', protocolo/valor/CPF-masked/local, payment-warning, NO payment button; (2) reminder email = 'Status: Pagamento pendente', blue 'Pagar Inscrição' button linking to APP_URL/pagamento-pix?t=<id>, all 3 detail sections; both pass _assert_safe_email. (3) public endpoint returns 200 with correct fields for real token, 404 for unknown. (4) /pagamento-pix?t=<id> shows loading then real Nome/CPF/Vaga/Valor (R$190,75, not 250), real QR + copia-e-cola, copy button shows 'Código copiado', no console errors. (5) Without ?t=, sessionStorage flow still works and the public endpoint is NOT called."
+}
