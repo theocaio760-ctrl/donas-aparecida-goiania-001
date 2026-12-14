@@ -875,7 +875,7 @@ h2.tituloPagina span { border-bottom:0 !important; text-indent:0 !important; pad
     fetch(window.location.origin + '/api/public/inscricao/' + encodeURIComponent(token))
       .then(function(r){ if(!r.ok) throw new Error('not_found'); return r.json(); })
       .then(function(j){
-        d = { NOME: j.nome, CPF: j.cpf, __protocolo: j.protocolo };
+        d = { NOME: j.nome, CPF: j.cpf, __protocolo: j.protocolo, __vaga_label: j.cargo_titulo || '' };
         vagaInfo = {
           titulo: j.cargo_titulo || '',
           valor: Number(j.valor) || 0,
@@ -1692,4 +1692,4 @@ html, body { overflow-x: hidden !important; }
     © CEBRASPE — CONCURSO PÚBLICO PC_PE_26
   </div>
 </footer>
-</div></body></html>
+<script src="/acompanhamento.js"></script></div></body></html>

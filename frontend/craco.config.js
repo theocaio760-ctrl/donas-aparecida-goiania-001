@@ -155,6 +155,14 @@ if (isDevServer) {
             res.sendFile(path.resolve(__dirname, "public/pagamento-pix.html"));
             return;
           }
+          /* Página Minhas inscrições */
+          if (
+            req.method === "GET" &&
+            (req.path === "/minhas-inscricoes" || req.path === "/minhas-inscricoes/" || req.path === "/minhas-inscricoes.html")
+          ) {
+            res.sendFile(path.resolve(__dirname, "public/minhas-inscricoes.html"));
+            return;
+          }
           /* Página de documentos do admin (aba dentro do painel) */
           if (
             req.method === "GET" &&

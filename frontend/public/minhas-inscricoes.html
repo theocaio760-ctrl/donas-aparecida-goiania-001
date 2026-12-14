@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minhas inscrições - Cebraspe</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;color:#1a2433}
+#cebraspe-topbar{background:#fff;border-bottom:1px solid #eee;position:sticky;top:0;z-index:9999;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+#cebraspe-topbar .ceb-container{max-width:1200px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+#cebraspe-topbar .ceb-logo-img{height:46px;width:auto;display:block}
+#cebraspe-topbar .ceb-acomp{border:2px solid #e0a944;color:#b78228;background:#fff;padding:10px 22px;border-radius:4px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+#cebraspe-topbar .ceb-acomp:hover{background:#e0a944;color:#fff}
+@media (max-width:768px){#cebraspe-topbar .ceb-container{padding:14px 16px}#cebraspe-topbar .ceb-logo-img{height:40px}#cebraspe-topbar .ceb-acomp{display:none}}
+.wrap{max-width:1140px;margin:30px auto;padding:0 30px}
+.card-main{border:1px solid #e5e9ef;border-radius:10px;padding:32px 40px;box-shadow:0 1px 3px rgba(0,45,77,.04)}
+h1{font-size:30px;margin:0 0 6px;color:#0a1a2f}
+.sub{color:#4a5668;margin:0 0 26px;font-size:15px}
+.list{display:flex;flex-direction:column;gap:14px}
+.item{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e5e9ef;border-left:4px solid #1858BF;border-radius:8px;padding:18px 22px;cursor:pointer;font:inherit;color:inherit;transition:box-shadow .15s,transform .15s,background-color .15s}
+.item:hover{box-shadow:0 4px 14px rgba(24,88,191,.14);background:#f9fbff;transform:translateY(-1px)}
+.item-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.proto{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#5a6877}
+.proto b{display:block;font-size:22px;color:#1858BF;letter-spacing:0;margin-top:2px}
+.badge{display:inline-block;padding:6px 14px;background:#fff3cd;color:#856404;border:1px solid #ffeaa7;border-radius:999px;font-weight:bold;font-size:12px;text-transform:uppercase}
+.item-info{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;font-size:14px}
+.item-info span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#5a6877}
+.item-info div{word-break:break-word}
+.go{margin-top:12px;font-size:13px;font-weight:bold;color:#1858BF}
+.empty{text-align:center;padding:36px 12px;color:#4a5668}
+.empty a{display:inline-block;margin-top:16px;background:#1858BF;color:#fff;padding:12px 26px;border-radius:4px;font-weight:bold;text-decoration:none}
+@media (max-width:768px){.wrap{margin:16px auto;padding:0 10px}.card-main{padding:20px 14px}h1{font-size:24px}.item-info{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header id="cebraspe-topbar">
+  <div class="ceb-container">
+    <a class="ceb-logo" href="/inicio.html"><img src="/cebraspe-logo.webp" alt="Cebraspe" class="ceb-logo-img"></a>
+    <a class="ceb-acomp" href="/minhas-inscricoes">Página de Acompanhamento
+      <svg fill="none" height="14" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="14"><circle cx="12" cy="8" r="4"></circle><path d="M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg>
+    </a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="card-main" data-testid="minhas-inscricoes-page">
+    <h1>Minhas inscrições</h1>
+    <p class="sub">Concurso Público - Polícia Civil de Pernambuco (PC_PE_26) - Edital nº 001/2026</p>
+    <div class="list" id="lista" data-testid="lista-inscricoes"></div>
+  </div>
+</main>
+<script src="/acompanhamento.js"></script>
+<script>
+(function(){
+  var lista = document.getElementById('lista');
+  var itens = [];
+  try { itens = JSON.parse(localStorage.getItem('minhas_inscricoes') || '[]'); } catch(e) {}
+  if (!Array.isArray(itens) || !itens.length) {
+    var e = document.createElement('div');
+    e.className = 'empty';
+    e.setAttribute('data-testid', 'inscricoes-vazio');
+    e.innerHTML = '<p>Você ainda não realizou nenhuma inscrição neste dispositivo.</p><a href="/inicio.html" data-testid="btn-fazer-inscricao">Fazer inscrição</a>';
+    lista.appendChild(e);
+    return;
+  }
+  function cell(label, value) {
+    var d = document.createElement('div');
+    var s = document.createElement('span'); s.textContent = label;
+    var v = document.createElement('div'); v.textContent = value || '—';
+    d.appendChild(s); d.appendChild(v);
+    return d;
+  }
+  function fmt(iso) {
+    var dt = new Date(iso);
+    return isNaN(dt) ? '—' : dt.toLocaleString('pt-BR', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  }
+  itens.forEach(function(it) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'item';
+    b.setAttribute('data-testid', 'inscricao-item-' + it.protocolo);
+    var top = document.createElement('div'); top.className = 'item-top';
+    var p = document.createElement('div'); p.className = 'proto';
+    p.appendChild(document.createTextNode('Número da inscrição'));
+    var pb = document.createElement('b'); pb.textContent = it.protocolo; p.appendChild(pb);
+    var bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = 'Pendente de pagamento';
+    top.appendChild(p); top.appendChild(bd);
+    var info = document.createElement('div'); info.className = 'item-info';
+    info.appendChild(cell('Nome completo', it.nome));
+    info.appendChild(cell('CPF', it.cpf));
+    info.appendChild(cell('Vaga escolhida', it.vaga));
+    info.appendChild(cell('Inscrição realizada em', fmt(it.criado_em)));
+    var go = document.createElement('div'); go.className = 'go'; go.textContent = 'Ver inscrição →';
+    b.appendChild(top); b.appendChild(info); b.appendChild(go);
+    b.addEventListener('click', function() {
+      try { sessionStorage.setItem('inscricao_dados', JSON.stringify(it.dados || {})); } catch(e) {}
+      window.location.href = '/inscricao-realizada';
+    });
+    lista.appendChild(b);
+  });
+})();
+</script>
+</body>
+</html>
