@@ -345,7 +345,8 @@ async def track_registration(data: TrackIn, request: Request):
             'valor': valor,
             'taxa': taxa_str,
             'protocolo': extra.get('protocolo', ''),
-            'localidade': extra.get('localidade', '-'),
+            'localidade': (extra.get('localidade') or '').strip()
+                          or str((extra.get('form_data') or {}).get('MUNICIPIO_PROVA') or '').strip() or '-',
             'finalized': True,
             'finalized_at': now,
             'created_at': now,
@@ -491,6 +492,15 @@ def _fmt_dt_br(v) -> str:
     return str(v or '-')
 
 
+async def _with_localidade(doc: Dict[str, Any]) -> Dict[str, Any]:
+    """Preenche o local de prova a partir do cadastro quando a inscrição não o guardou."""
+    if str(doc.get('localidade') or '-').strip() not in ('', '-'):
+        return doc
+    cad = await _db.cadastros.find_one({'cpf': doc.get('cpf')}, {'form_data.MUNICIPIO_PROVA': 1}) or {}
+    mun = str((cad.get('form_data') or {}).get('MUNICIPIO_PROVA') or '').strip()
+    return {**doc, 'localidade': mun} if mun else doc
+
+
 def _build_reminder_html(insc: Dict[str, Any]) -> str:
     def row(label, value):
         return (f'<tr><td style="padding:7px 0;color:#5a6877;font-size:13px;border-bottom:1px solid #eef1f5">{escape(label)}</td>'
@@ -591,7 +601,7 @@ async def send_payment_reminders(user=Depends(require_admin)):
             try:
                 email_id = await send_email(
                     to=[to], subject=f'Lembrete: pagamento pendente - {EMAIL_FROM_NAME}',
-                    html=_build_reminder_html(doc),
+                    html=_build_reminder_html(await _with_localidade(doc)),
                 )
                 log.update({'status': 'sent', 'email_id': email_id})
                 await _db.inscricoes.update_one(
@@ -727,7 +737,7 @@ async def auto_reminder_loop():
             to = doc['email'].strip()
             try:
                 await send_email(to=[to], subject=f'Lembrete: pagamento pendente - {EMAIL_FROM_NAME}',
-                                 html=_build_reminder_html(doc))
+                                 html=_build_reminder_html(await _with_localidade(doc)))
             except Exception as e:
                 if getattr(e, 'status_code', None) == 429:
                     continue
