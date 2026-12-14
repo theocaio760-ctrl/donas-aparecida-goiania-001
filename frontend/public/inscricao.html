@@ -914,13 +914,10 @@ Estou ciente de que a falsidade das informações aqui declaradas implicará na 
 <style class="sf-hidden">div[vw].enabled{transform:none!important}div[vw].enabled div[vw-access-button]{position:fixed!important;right:1rem!important;bottom:6rem!important;top:auto!important;left:auto!important;z-index:1000000!important}@media (max-width:768px){div[vw].enabled div[vw-access-button]{right:.75rem!important;bottom:5rem!important}}</style>
 <div id="root"></div>
 <style id="__doc_status_css">
-.doc-status{display:none;align-items:flex-start;gap:8px;margin:8px 0 4px;padding:10px 12px;border-radius:6px;background:#e8f6ec;border:1px solid #9fd5ae;color:#176a34;font-size:14px;font-weight:600;line-height:1.35}
-.doc-status small{word-break:break-all}
+.doc-status{display:none;align-items:center;gap:6px;margin:4px 0 2px;color:#2e7d4f;font-size:13px;line-height:1.3}
 .doc-status.show{display:flex}
-.doc-status svg{flex:0 0 18px;width:18px;height:18px;margin-top:1px}
-.doc-status small{display:block;font-weight:400;color:#2f7d4a;font-size:12.5px}
-.doc-status.err{background:#fdecea;border-color:#f1a9a0;color:#a12418}
-.doc-status.err small{color:#a12418}
+.doc-status svg{flex:0 0 15px;width:15px;height:15px}
+.doc-status span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <script>
 (function(){
@@ -935,7 +932,7 @@ Estou ciente de que a falsidade das informações aqui declaradas implicará na 
       var f=inp.files&&inp.files[0];
       if(!f){box.className='doc-status';box.innerHTML='';return;}
       box.className='doc-status show';
-      box.innerHTML=OK+'<span>'+label+' anexado com sucesso<small>'+esc(f.name)+' · '+fmt(f.size)+'</small></span>';
+      box.innerHTML=OK+'<span>Anexado: '+esc(f.name)+' ('+fmt(f.size)+')</span>';
     }
     inp.addEventListener('change',upd);
     new MutationObserver(upd).observe(inp,{attributes:true});
