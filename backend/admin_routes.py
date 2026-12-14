@@ -568,6 +568,46 @@ async def get_public_inscricao(token: str):
     }
 
 
+class SingleReminderIn(BaseModel):
+    protocolo: str
+    cpf: str
+
+
+@admin_router.post('/admin/inscriptions/send-reminder')
+async def send_single_reminder(data: SingleReminderIn, user=Depends(require_admin)):
+    """Envia o lembrete de pagamento para UMA inscrição (identificada por protocolo + CPF)."""
+    cpf = ''.join(ch for ch in data.cpf if ch.isdigit())
+    doc = await _db.inscricoes.find_one({'protocolo': data.protocolo.strip(), 'cpf': cpf, 'finalized': True},
+                                        {'_id': 0, 'senha_hash': 0})
+    if not doc:
+        raise HTTPException(404, 'Inscrição não encontrada.')
+    if str(doc.get('pix_status') or '').strip().lower() in PAID_STATUSES:
+        raise HTTPException(409, 'Esta inscrição já está paga — não é necessário lembrete.')
+    to = (doc.get('email') or '').strip()
+    if not re.match(_EMAIL_RE, to):
+        raise HTTPException(400, 'Esta inscrição não tem um e-mail válido.')
+    sent_by = user.get('sub') if isinstance(user, dict) else None
+    now = datetime.now(timezone.utc)
+    log = {'id': str(uuid.uuid4()), 'inscricao_id': doc.get('id'), 'cpf': doc.get('cpf'), 'nome': doc.get('nome'),
+           'email': to, 'sent_by': sent_by, 'created_at': now}
+    try:
+        email_id = await send_email(to=[to], subject=f'Lembrete: pagamento pendente - {EMAIL_FROM_NAME}',
+                                    html=_build_reminder_html(await _with_localidade(doc)))
+    except HTTPException as e:
+        log.update({'status': 'failed', 'error': str(e.detail)[:200]})
+        await _db.reminder_logs.insert_one(log)
+        await insert_event('email_falha', f"Falha ao enviar lembrete - {doc.get('nome') or 'Candidato'}",
+                           {'nome': doc.get('nome'), 'cpf': doc.get('cpf'), 'email': to})
+        raise
+    log.update({'status': 'sent', 'email_id': email_id})
+    await _db.reminder_logs.insert_one(log)
+    await _db.inscricoes.update_one({'id': doc.get('id')},
+                                    {'$set': {'last_reminder_at': now}, '$inc': {'reminders_count': 1}})
+    await insert_event('email_lembrete', f"Lembrete de pagamento enviado - {doc.get('nome') or 'Candidato'}",
+                       {'nome': doc.get('nome'), 'cpf': doc.get('cpf'), 'email': to})
+    return {'ok': True, 'email': to, 'last_reminder_at': iso_utc(now)}
+
+
 @admin_router.post('/admin/inscriptions/send-reminders')
 async def send_payment_reminders(user=Depends(require_admin)):
     """Envia lembrete de pagamento pendente às inscrições não pagas (e-mail do cadastro, 1x/hora por inscrição)."""

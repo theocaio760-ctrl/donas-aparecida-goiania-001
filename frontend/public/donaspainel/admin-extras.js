@@ -803,8 +803,70 @@
     });
   }
 
+
+  /* ====== Botão "Enviar lembrete" no modal Detalhes do candidato (envio individual) ====== */
+  function ensureModalReminderButton() {
+    var h = null;
+    document.querySelectorAll('[data-testid="view-modal"] .dp-modal-head h2').forEach(function (n) {
+      if ((n.textContent || '').trim().indexOf('Detalhes do candidato') === 0) h = n;
+    });
+    if (!h) return;
+    var head = h.parentElement;
+    if (head.querySelector('#modal-enviar-lembrete')) return;
+    var close = head.querySelector('.dp-modal-close');
+    var btn = document.createElement('button');
+    btn.id = 'modal-enviar-lembrete';
+    btn.type = 'button';
+    btn.setAttribute('data-testid', 'modal-btn-enviar-lembrete');
+    btn.style.cssText = 'margin-left:auto;margin-right:12px;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;'
+      + 'background:#fffaf0;color:#b45309;border:1px solid #f5c26b;border-radius:10px;font:600 14px inherit;font-family:inherit;cursor:pointer';
+    btn.innerHTML = '<span aria-hidden="true">&#9993;</span><span>Enviar lembrete</span>';
+    btn.addEventListener('click', function () { sendSingleReminder(btn); });
+    head.insertBefore(btn, close || null);
+  }
+
+  function modalValue(label) {
+    var val = '';
+    document.querySelectorAll('[data-testid="view-modal"] .dp-kv').forEach(function (kv) {
+      var k = kv.querySelector('.kv-k'), v = kv.querySelector('.kv-v');
+      if (!val && k && v && (k.textContent || '').trim() === label) val = (v.textContent || '').trim();
+    });
+    return val;
+  }
+
+  function sendSingleReminder(btn) {
+    var token = getToken();
+    if (!token) { handleAuthError(401); return; }
+    var protocolo = modalValue('Protocolo');
+    var cpf = modalValue('CPF');
+    var nome = modalValue('Nome completo');
+    if (!protocolo || !cpf) { window.alert('Não foi possível identificar a inscrição neste modal.'); return; }
+    if (!window.confirm('Enviar lembrete de pagamento para ' + (nome || 'este candidato') + '?')) return;
+    var label = btn.lastElementChild, orig = label.textContent;
+    btn.disabled = true;
+    label.textContent = 'Enviando…';
+    fetch(API + '/admin/inscriptions/send-reminder', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ protocolo: protocolo, cpf: cpf })
+    }).then(function (r) {
+      if (handleAuthError(r.status)) return null;
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status));
+        return j;
+      });
+    }).then(function (j) {
+      if (j) window.alert('Lembrete enviado para ' + j.email + '.');
+    }).catch(function (e) {
+      window.alert('Erro ao enviar lembrete: ' + e.message);
+    }).then(function () {
+      btn.disabled = false;
+      label.textContent = orig;
+    });
+  }
+
   // Observa o DOM (SPA — rotas mudam sem reload)
-  var mo = new MutationObserver(function () { ensureButton(); enhanceDetailModal(); });
+  var mo = new MutationObserver(function () { ensureButton(); enhanceDetailModal(); ensureModalReminderButton(); });
 
   /* ====== Customiza modal "Detalhes do candidato" do React Admin ======
    * Adiciona/renomeia a linha "Qr code gerado com a chave" ao final.
