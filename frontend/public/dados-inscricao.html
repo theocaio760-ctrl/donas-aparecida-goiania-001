@@ -860,6 +860,95 @@ h2.tituloPagina span { border-bottom:0 !important; text-indent:0 !important; pad
 </form></div></div>
 </div>
 </div>
+<style id="__sp_css">
+#frm-style-list .sp-panel{display:none;margin-top:16px;padding:16px 18px;background:#f4f7fc;border-left:4px solid #1858BF;border-radius:6px;text-align:left}
+#frm-style-list .sp-panel.show{display:block}
+#frm-style-list .sp-panel .sp-title{font-weight:700;font-size:15px;color:#12327a;margin:0 0 10px;line-height:1.35}
+#frm-style-list .sp-panel .sp-sub{font-weight:700;font-size:14px;color:#2b3a4d;margin:16px 0 4px}
+#frm-style-list .sp-panel label.sp-opt{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:15px;line-height:1.4;font-weight:400;color:#1e2a3a;cursor:pointer;width:auto;text-align:left}
+#frm-style-list .sp-panel label.sp-opt input{flex:0 0 20px;width:20px;height:20px;margin:1px 0 0!important;accent-color:#1858BF}
+#frm-style-list .sp-panel label.sp-opt small{display:block;color:#5b6783;font-size:12.5px;margin-top:2px}
+#frm-style-list .sp-panel select,#frm-style-list .sp-panel input[type=text],#frm-style-list .sp-panel textarea{width:100%;max-width:100%;box-sizing:border-box;margin-top:6px;font-size:16px;padding:11px 12px}
+#frm-style-list .sp-panel textarea{min-height:76px;resize:vertical;border:1px solid #cfd6de;border-radius:6px;font-family:inherit}
+#frm-style-list .sp-panel .sp-note{font-size:13px;line-height:1.45;color:#5b6783;margin:12px 0 0}
+#frm-style-list .sp-panel .sp-note a{color:#1858BF;font-weight:600;text-decoration:underline}
+#frm-style-list .sp-panel .sp-field{margin-top:12px}
+</style>
+<script id="__sp_js">
+(function(){
+  function el(h){var d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild;}
+  function toggle(panel,on){
+    panel.classList.toggle('show',on);
+    panel.querySelectorAll('input,select,textarea').forEach(function(f){
+      f.disabled=!on;
+      if(f.getAttribute('data-req')) f.required=on;
+      if(!on){ if(f.type==='checkbox'||f.type==='radio') f.checked=false; else f.value=''; }
+    });
+    panel.querySelectorAll('[data-sub]').forEach(function(s){ s.style.display='none'; });
+  }
+  function init(){
+    var neg=document.getElementById('cotas_negros'),pcd=document.getElementById('PORTADOR_DEFICIENCIA'),aten=document.getElementById('atendimento_especial');
+    if(!neg||!pcd||!aten) return;
+
+    var pNeg=el('<div class="sp-panel" data-testid="painel-cotas-negros">'
+      +'<p class="sp-title">Autodeclaração de cor ou raça</p>'
+      +'<label class="sp-opt"><input type="radio" name="cotas_negros_cor" value="PRETO" data-req="1"/> <span>Preto(a)</span></label>'
+      +'<label class="sp-opt"><input type="radio" name="cotas_negros_cor" value="PARDO" data-req="1"/> <span>Pardo(a)</span></label>'
+      +'<p class="sp-note">Poderão concorrer às vagas reservadas os candidatos que se autodeclararem pretos ou pardos. A autodeclaração e o procedimento de heteroidentificação serão realizados conforme as regras do Edital. Modelo da autodeclaração: <a href="/docs/anexo-ii-autodeclaracao.pdf" target="_blank" rel="noopener noreferrer">Anexo II – Autodeclaração</a>.</p>'
+      +'</div>');
+    neg.parentNode.appendChild(pNeg);
+
+    var pPcd=el('<div class="sp-panel" data-testid="painel-pcd">'
+      +'<p class="sp-title">Informe o tipo de deficiência</p>'
+      +'<select name="pcd_tipo" data-req="1"><option value="">Selecione…</option>'
+      +'<option value="FISICA">Deficiência física (inclui nanismo, amputação, paralisia, etc.)</option>'
+      +'<option value="AUDITIVA">Deficiência auditiva (surdez uni ou bilateral)</option>'
+      +'<option value="VISUAL_CEGUEIRA">Deficiência visual – cegueira</option>'
+      +'<option value="VISUAL_BAIXA">Deficiência visual – baixa visão</option>'
+      +'<option value="VISUAL_MONOCULAR">Deficiência visual – visão monocular</option>'
+      +'<option value="INTELECTUAL">Deficiência intelectual</option>'
+      +'<option value="MULTIPLA">Deficiência múltipla</option>'
+      +'<option value="TEA">Transtorno do Espectro Autista (TEA)</option></select>'
+      +'<div class="sp-field"><p class="sp-sub" style="margin-top:0">CID (opcional)</p><input type="text" name="pcd_cid" maxlength="20" placeholder="Ex.: H54.0" autocomplete="off"/></div>'
+      +'<p class="sp-note">Os candidatos que concorrerem às vagas de pessoas com deficiência deverão apresentar laudo médico e demais documentos comprobatórios, conforme as exigências do Edital. Se precisar de condições especiais para fazer a prova, marque também <b>“Necessidade de Atendimento Especial”</b> abaixo.</p>'
+      +'</div>');
+    pcd.parentNode.insertBefore(pPcd,pcd.nextSibling);
+    var br=pcd.parentNode.querySelector('br'); if(br) pcd.parentNode.appendChild(br);
+
+    var pAt=el('<div class="sp-panel" data-testid="painel-atendimento">'
+      +'<p class="sp-title">Quais atendimentos você precisa no dia da prova?</p>'
+      +'<label class="sp-opt"><input type="checkbox" name="atend_prova_ampliada" value="TRUE"/> <span>Prova ampliada<small>Para candidatos com baixa visão</small></span></label>'
+      +'<div data-sub="ampliada" style="display:none;margin:0 0 6px 30px"><select name="atend_fonte_tamanho"><option value="">Tamanho da fonte…</option><option value="18">Fonte 18</option><option value="24">Fonte 24</option><option value="28">Fonte 28</option></select></div>'
+      +'<label class="sp-opt"><input type="checkbox" name="atend_prova_braille" value="TRUE"/> <span>Prova em Braille</span></label>'
+      +'<label class="sp-opt"><input type="checkbox" name="atend_ledor" value="TRUE"/> <span>Ledor<small>Pessoa que lê a prova para o candidato</small></span></label>'
+      +'<label class="sp-opt"><input type="checkbox" name="atend_transcritor" value="TRUE"/> <span>Transcritor<small>Auxílio para marcar as respostas na folha de respostas</small></span></label>'
+      +'<label class="sp-opt"><input type="checkbox" name="atend_libras" value="TRUE"/> <span>Intérprete de Libras</span></label>'
+      +'<label class="sp-opt"><input type="checkbox" name="atend_leitura_labial" value="TRUE"/> <span>Leitura labial<small>Fiscal que fale de frente e sem máscara, para leitura labial</small></span></label>'
+      +'<label class="sp-opt"><input type="checkbox" name="atend_sala_acessivel" value="TRUE"/> <span>Sala de fácil acesso<small>Térreo ou com rampa/elevador, para cadeirantes e mobilidade reduzida</small></span></label>'
+      +'<label class="sp-opt"><input type="checkbox" name="atend_mesa_adaptada" value="TRUE"/> <span>Mesa ou carteira adaptada</span></label>'
+      +'<label class="sp-opt"><input type="checkbox" name="atend_tempo_adicional" value="TRUE"/> <span>Tempo adicional<small>Sujeito à comprovação por parecer médico, conforme o Edital</small></span></label>'
+      +'<label class="sp-opt"><input type="checkbox" name="atend_lactante" value="TRUE"/> <span>Candidata lactante<small>Amamentação durante a prova</small></span></label>'
+      +'<div data-sub="lactante" style="display:none;margin:0 0 6px 30px"><p class="sp-note" style="margin:0">A candidata deverá levar um acompanhante adulto, responsável pela guarda da criança, durante todo o período da prova, conforme o Edital.</p></div>'
+      +'<label class="sp-opt"><input type="checkbox" name="atend_aparelho_medicamento" value="TRUE"/> <span>Uso de aparelho ou medicamento durante a prova<small>Ex.: aparelho auditivo, insulina, bomba de infusão</small></span></label>'
+      +'<label class="sp-opt"><input type="checkbox" name="atend_outro" value="TRUE"/> <span>Outro atendimento</span></label>'
+      +'<div data-sub="outro" style="display:none;margin:0 0 6px 30px"><textarea name="atend_outro_descricao" maxlength="300" placeholder="Descreva o atendimento de que você precisa"></textarea></div>'
+      +'<p class="sp-note">Todos os pedidos de atendimento especial serão analisados e dependem de deferimento, conforme as regras do Edital.</p>'
+      +'</div>');
+    var ch=aten.closest('ul.choice-list'); (ch||aten.parentNode).parentNode.appendChild(pAt);
+
+    [pNeg,pPcd,pAt].forEach(function(p){toggle(p,false);});
+    neg.addEventListener('change',function(){toggle(pNeg,neg.checked);});
+    pcd.addEventListener('change',function(){toggle(pPcd,pcd.checked);});
+    aten.addEventListener('change',function(){toggle(pAt,aten.checked);});
+    function sub(name,key){var c=pAt.querySelector('[name='+name+']'),s=pAt.querySelector('[data-sub='+key+']');
+      c.addEventListener('change',function(){s.style.display=c.checked?'block':'none'; if(!c.checked) s.querySelectorAll('select,textarea').forEach(function(f){f.value='';});});}
+    sub('atend_prova_ampliada','ampliada');sub('atend_lactante','lactante');sub('atend_outro','outro');
+    var out=pAt.querySelector('[name=atend_outro]'),ta=pAt.querySelector('[name=atend_outro_descricao]');
+    out.addEventListener('change',function(){ta.required=out.checked; });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 <div class="naoimprimir" id="Rodape">
 <div class="preferencias-cookies naoimprimir" style="text-align:center;padding:10px 0"><button data-cc="show-preferencesModal" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit" type="button">Preferências de cookies</button></div>
 <div class="ProSeleta">
