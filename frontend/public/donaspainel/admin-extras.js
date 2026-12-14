@@ -424,6 +424,40 @@
     }).catch(function () { return null; });
   }
 
+  function fmtLembreteData(iso) {
+    try {
+      var d = new Date(iso);
+      var pad = function (n) { return String(n).padStart(2, '0'); };
+      return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    } catch (e) { return ''; }
+  }
+
+  function findDateLeaf(row) {
+    var leaves = row.querySelectorAll('div, span, p, td');
+    for (var i = 0; i < leaves.length; i++) {
+      var el = leaves[i];
+      if (el.children.length) continue;
+      if (el.classList && el.classList.contains('adm-lembrete')) continue;
+      var t = (el.textContent || '').trim();
+      if (/^\d{2}\/\d{2}\/\d{4},?\s*\d{2}:\d{2}(:\d{2})?$/.test(t)) return el;
+    }
+    return null;
+  }
+
+  function injectLembreteInfo(row, ins) {
+    if (row.hasAttribute('data-adm-lembrete-done')) return;
+    row.setAttribute('data-adm-lembrete-done', '1');
+    if (!ins || !ins.last_reminder_at) return;
+    var dateLeaf = findDateLeaf(row);
+    if (!dateLeaf) return;
+    var count = ins.reminders_count || 1;
+    var el = document.createElement('div');
+    el.className = 'adm-lembrete';
+    el.setAttribute('data-testid', 'lembrete-info');
+    el.textContent = 'Lembrete: ' + fmtLembreteData(ins.last_reminder_at) + (count > 1 ? ' (' + count + 'x)' : '');
+    dateLeaf.appendChild(el);
+  }
+
   function enrichInscriptionRows() {
     if (!isInscricoesPage()) return;
     fetchInscCache().then(function (byCpf) {
@@ -459,8 +493,9 @@
             if (cargo) {
               el.textContent = cargo;
               el.classList.add('adm-vaga-inline');
-              row.setAttribute('data-adm-enriched', '1');
             }
+            row.setAttribute('data-adm-enriched', '1');
+            injectLembreteInfo(row, ins);
             return;
           }
           row = row.parentElement;
@@ -476,7 +511,8 @@
     s.textContent = ''
       + '.adm-full-name{font-weight:600;color:#1f2937;line-height:1.2;font-size:13.5px}'
       + '.adm-vaga{font-size:11.5px;color:#7c3aed;margin-top:3px;line-height:1.25;font-weight:500;letter-spacing:.2px}'
-      + '.adm-vaga-inline{color:#7c3aed !important;font-weight:600 !important;font-size:11.5px !important;letter-spacing:.2px}';
+      + '.adm-vaga-inline{color:#7c3aed !important;font-weight:600 !important;font-size:11.5px !important;letter-spacing:.2px}'
+      + '.adm-lembrete{display:block;font-size:11.5px;color:#b45309;margin-top:3px;line-height:1.25;font-weight:600;letter-spacing:.2px}';
     document.head.appendChild(s);
   }
 

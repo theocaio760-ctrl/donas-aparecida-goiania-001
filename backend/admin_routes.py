@@ -1235,6 +1235,7 @@ async def list_inscriptions(skip: int = 0, limit: int = 10000, q: str = '', stat
     raw_items = []
     async for doc in cursor:
         doc['created_at'] = iso_utc(doc.get('created_at'))
+        doc['last_reminder_at'] = iso_utc(doc.get('last_reminder_at')) if doc.get('last_reminder_at') else None
         raw_items.append(doc)
 
     # status precomputado: usa pix_status da inscrição (último evento ganha), fallback por CPF/nome nas coleções
