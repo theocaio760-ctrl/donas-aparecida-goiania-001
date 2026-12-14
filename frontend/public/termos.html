@@ -365,26 +365,42 @@ body.__cebraspe-applied [class*="vp-pop-up"] {
 }
 </style>
 <style id="__termos_v2">
-body{background:#f4f6fa!important}
+body{background:#eef2f8!important}
 article.node--type-concurso{padding:0!important}
-article.node--type-concurso .container.ceb-termos-card{max-width:760px!important;margin:32px auto 0!important;background:#fff;border-radius:10px;box-shadow:0 2px 12px rgba(16,42,86,.08);padding:32px 36px 8px!important;box-sizing:border-box}
-.ceb-termos-card h1{font-size:28px!important;line-height:1.25!important}
-.ceb-termos-card p{font-size:17px!important;line-height:1.6!important}
-.ceb-termos-card label{font-size:16px!important}
-.ceb-termos-card input[type=checkbox]{width:22px!important;height:22px!important}
-.ceb-actions{margin-top:24px!important;margin-bottom:28px!important}
-.ceb-actions a{text-align:center;box-sizing:border-box;border-radius:6px!important}
+article.node--type-concurso .container.ceb-termos-card{max-width:1000px!important;margin:36px auto 0!important;padding:0!important;background:#fff;border-radius:18px;box-shadow:0 12px 40px rgba(16,42,86,.10);overflow:hidden;box-sizing:border-box}
+.ceb-termos-card .tc-head{display:flex;align-items:center;gap:22px;padding:34px 44px;background:#f7f9fc;border-bottom:1px solid #e6ebf3}
+.ceb-termos-card .tc-logo{flex:0 0 auto;width:84px;height:84px;border-radius:18px;background:#fff;box-shadow:0 4px 14px rgba(16,42,86,.12);display:flex;align-items:center;justify-content:center}
+.ceb-termos-card .tc-badge{display:inline-block;background:#1858BF;color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;padding:6px 14px;border-radius:999px;margin-bottom:10px}
+.ceb-termos-card h1{font-size:30px!important;line-height:1.2!important;color:#12327a;font-weight:800;margin:0 0 6px!important}
+.ceb-termos-card .tc-sub{margin:0!important;color:#5d6882;font-size:16px!important}
+.ceb-termos-card .tc-body{padding:34px 44px 40px}
+.ceb-termos-card .tc-lead{font-size:18px!important;font-weight:600;color:#1d2a44!important;margin:0 0 18px!important}
+.ceb-termos-card .tc-list{list-style:none;margin:0 0 28px;padding:0;display:flex;flex-direction:column;gap:10px}
+.ceb-termos-card .tc-list li{background:#f6f8fc;border-radius:10px;padding:15px 20px;font-size:16px;color:#33405a;line-height:1.5}
+.ceb-termos-card .tc-check{display:flex;gap:14px;align-items:flex-start;cursor:pointer;font-size:16px;line-height:1.55;color:#1d2a44;margin:0 0 28px}
+.ceb-termos-card .tc-check input{flex:0 0 24px;width:24px;height:24px;margin-top:1px;accent-color:#1858BF;cursor:pointer}
+.ceb-termos-card .tc-actions{display:flex;gap:14px;flex-wrap:wrap;margin:0!important}
+.ceb-termos-card .tc-actions a{display:inline-block;box-sizing:border-box;text-align:center;border-radius:999px!important;padding:15px 44px!important;font-size:16px!important;font-weight:800;letter-spacing:.8px;text-transform:uppercase;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.ceb-termos-card .tc-actions #bt-continuar{background:#1858BF;color:#fff;border:2px solid #1858BF}
+.ceb-termos-card .tc-actions .tc-back{background:#fff;color:#12327a;border:2px solid #12327a}
+.ceb-termos-card .tc-actions a:hover{transform:translateY(-1px)}
+html body .ceb-termos-card .tc-actions a#bt-continuar,html body .ceb-termos-card .tc-actions a[data-testid="btn-voltar-termos"]{min-height:52px!important;padding:15px 44px!important;font-size:16px!important;border-radius:999px!important}
+@media (max-width:768px){html body .ceb-termos-card .tc-actions a#bt-continuar,html body .ceb-termos-card .tc-actions a[data-testid="btn-voltar-termos"]{padding:15px 20px!important;width:100%}}
 @media (max-width:991px){
-  .layout-container{padding-top:76px!important}
-  article.node--type-concurso .container.ceb-termos-card{width:calc(100% - 28px)!important;max-width:calc(100% - 28px)!important;margin:16px auto 0!important;padding:20px 14px 4px!important}
-  .ceb-termos-card h1,article.node--type-concurso h1{font-size:23px!important}
-  article.node--type-concurso .ceb-termos-card p{font-size:16px!important;line-height:1.55!important}
-  .ceb-termos-card label{padding:14px!important;gap:12px!important;font-size:15px!important;line-height:1.5!important;text-align:left;align-items:flex-start!important;-webkit-text-size-adjust:100%}
-  .ceb-termos-card label span{flex:1 1 auto;min-width:0;display:block}
-  .ceb-termos-card input[type=checkbox]{margin-top:1px!important;flex:0 0 22px!important}
-  .ceb-actions{flex-direction:column!important;align-items:stretch!important}
-  .ceb-actions a{display:block!important;width:100%;padding:15px 20px!important;font-size:16px!important}
-  .ceb-actions a+a{margin-top:10px!important}
+  .layout-container{padding-top:50px!important}
+  article.node--type-concurso .container.ceb-termos-card{width:calc(100% - 24px)!important;max-width:calc(100% - 24px)!important;margin:14px auto 0!important;border-radius:14px}
+  .ceb-termos-card .tc-head{gap:14px;padding:20px 16px;align-items:flex-start}
+  .ceb-termos-card .tc-logo{width:56px;height:56px;border-radius:14px}
+  .ceb-termos-card .tc-logo svg{width:28px;height:28px}
+  .ceb-termos-card .tc-badge{font-size:10px;letter-spacing:.4px;padding:5px 10px;margin-bottom:8px;white-space:nowrap}
+  .ceb-termos-card h1,article.node--type-concurso .ceb-termos-card h1{font-size:20px!important}
+  .ceb-termos-card .tc-sub{font-size:14px!important}
+  .ceb-termos-card .tc-body{padding:20px 16px 24px}
+  .ceb-termos-card .tc-lead{font-size:16px!important}
+  article.node--type-concurso .ceb-termos-card .tc-list li{font-size:15px!important;padding:13px 14px}
+  article.node--type-concurso .ceb-termos-card .tc-check{font-size:15px!important}
+  .ceb-termos-card .tc-actions{flex-direction:column}
+  .ceb-termos-card .tc-actions a{display:block;width:100%;padding:15px 20px!important}
 }
 </style></head><body class="not-user-logged-in not-front path-node path-_002 node-concurso page-node-type-concurso barrafgv-processed __cebraspe-applied" data-once="form-single-submit webform-single-submit"><div data-cebraspe-marker="__cebraspe_layout_v1" id="__cebraspe_topbar_root"><header id="cebraspe-topbar">
 <div class="ceb-container">
@@ -531,25 +547,30 @@ footer[role="contentinfo"] { margin-top: 40px !important; }
 <article class="hide-certificado node node--type-concurso node--view-mode-full">
 <div class="node__content">
 <div class="container ceb-termos-card">
-<div class="mb-3 field field--name-field-concurso-status field--type-entity-reference field--label-hidden field__items">
-<small class="d-inline-block fw-bold pt-1 pb-0 px-4 rounded tag-bg-azul-4 field__item">Termos e Condições</small>
+<div class="tc-head">
+<div class="tc-logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#1858BF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6l8-3z"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg></div>
+<div class="tc-head-txt">
+<span class="tc-badge">Concurso Público · Edital 1</span>
+<h1>Concurso da Polícia Civil de Pernambuco (PC_PE_26)</h1>
+<p class="tc-sub">Polícia Civil de Pernambuco · Banca Cebraspe</p>
 </div>
-<div class="mb-4 mb-lg-4">
-<div class="fw-bold text-primary field field--name-title field--type-string field--label-hidden field__items"><h1>Concurso da Polícia Civil de Pernambuco (PC_PE_26)</h1>
 </div>
-</div>
-<div class="my-3 mb-lg-5">
-<p>Antes de prosseguir com sua inscrição no concurso público do PC_PE_26, leia atentamente os termos abaixo e confirme o aceite para continuar.</p>
-</div>
-<div class="my-4" style="max-width:820px">
-<label style="display:flex;gap:14px;align-items:flex-start;cursor:pointer;font-size:15px;line-height:1.6;color:#212529;padding:20px 22px;background:#f7f9fc;border:1px solid #e2e8f0;border-radius:8px">
-<input id="termos" name="aceito_termos" style="margin-top:3px;width:18px;height:18px;flex-shrink:0;accent-color:#002D4D" type="checkbox" value="1"/>
-<span>Declaro que li e concordo com os termos do edital, assim como aceito como foro para resolução de conflitos a mediação e arbitragem (Lei Federal nº 9.307/1996).</span>
+<div class="tc-body">
+<p class="tc-lead">Antes de prosseguir, leia com atenção as condições abaixo:</p>
+<ul class="tc-list" data-testid="termos-lista">
+<li>Li o Edital de Abertura e seus anexos e conheço todas as regras do concurso.</li>
+<li>Atendo a todos os requisitos exigidos para o cargo que vou escolher.</li>
+<li>As informações que vou fornecer são verdadeiras e de minha inteira responsabilidade.</li>
+<li>A inscrição só será efetivada após a confirmação do pagamento da taxa de inscrição.</li>
+</ul>
+<label class="tc-check" for="termos">
+<input id="termos" name="aceito_termos" type="checkbox" value="1"/>
+<span>Declaro que li e concordo com os termos do <b>Edital de Abertura nº 1 – PC_PE_26</b> e seus anexos, assim como aceito como foro para resolução de conflitos a mediação e arbitragem (Lei Federal nº 9.307/1996).</span>
 </label>
+<div class="tc-actions ceb-actions">
+<a aria-disabled="true" href="/inscricao.html" id="bt-continuar" style="opacity:.55;pointer-events:none;cursor:not-allowed">Continuar</a>
+<a data-testid="btn-voltar-termos" href="/" class="tc-back">Voltar</a>
 </div>
-<div class="mt-4 mb-5 d-flex ceb-actions" style="gap:14px;flex-wrap:wrap;align-items:center">
-<a aria-disabled="true" href="/inscricao.html" id="bt-continuar" style="display:inline-block;padding:12px 32px;background:#1858BF;color:#fff;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase;text-decoration:none;border-radius:4px;opacity:.55;pointer-events:none;cursor:not-allowed;transition:all .2s">Continuar</a>
-<a data-testid="btn-voltar-termos" href="/" style="display:inline-block;padding:12px 32px;background:#fff;color:#002D4D;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase;text-decoration:none;border:1.5px solid #002D4D;border-radius:4px;transition:all .2s">Voltar</a>
 </div>
 </div>
 </div>
