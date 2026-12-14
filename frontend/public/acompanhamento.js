@@ -32,9 +32,9 @@
   function css() {
     var s = document.createElement('style');
     s.textContent =
-      '#ceb-burger{display:none;background:#fff;border:2px solid #e0a944;border-radius:4px;width:42px;height:38px;padding:0;cursor:pointer;align-items:center;justify-content:center;color:#b78228}' +
+      '#ceb-burger{display:none;background:#fff;border:2px solid #e0a944;border-radius:4px;width:42px !important;min-width:42px;max-width:42px;flex:0 0 42px !important;height:38px;margin-left:auto;padding:0;cursor:pointer;align-items:center;justify-content:center;color:#b78228}' +
       '#ceb-burger svg{width:22px;height:22px}' +
-      '#ceb-menu{display:none;position:absolute;top:100%;right:12px;left:12px;background:#fff;border:1px solid #eee;border-radius:0 0 8px 8px;box-shadow:0 8px 20px rgba(0,0,0,.12);padding:8px;z-index:10000}' +
+      '#ceb-menu{display:none;position:fixed;right:12px;left:12px;background:#fff;border:1px solid #eee;border-radius:0 0 8px 8px;box-shadow:0 8px 20px rgba(0,0,0,.12);padding:8px;z-index:10000}' +
       '#ceb-menu.open{display:block}' +
       '#ceb-menu a{display:flex;align-items:center;gap:10px;padding:14px 12px;color:#b78228;font:700 13px "Segoe UI",Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border-radius:4px}' +
       '#ceb-menu a:active,#ceb-menu a:hover{background:#fbf3e3}' +
@@ -70,6 +70,7 @@
     b.addEventListener('click', function (e) {
       e.stopPropagation();
       var open = m.classList.toggle('open');
+      m.style.top = top.getBoundingClientRect().bottom + 'px';
       b.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     document.addEventListener('click', function (e) {

@@ -162,3 +162,8 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 ## Login do painel corrigido (2026-12-14)
 - Painel fica em `/donaspainel` (não /farpapainel). `backend/.env` agora com ADMIN_USERNAME=donas / ADMIN_PASSWORD=Seinao10@@. Testado (iteration_10): login ok.
 - Página `/email-modelos.html` mostra os 3 modelos de e-mail (confirmação, lembrete, teste) em visual de celular.
+
+## Minhas inscrições + menu hambúrguer (2026-12-14)
+- Nova página `/minhas-inscricoes` (`public/minhas-inscricoes.html`, rota no craco.config.js): lista as inscrições feitas neste dispositivo (localStorage `minhas_inscricoes`, gravadas por `public/acompanhamento.js`); clicar em uma restaura `inscricao_dados` e abre `/inscricao-realizada`.
+- `acompanhamento.js` incluído só em `/inscricao-realizada` e `/pagamento-pix`: botão "Página de Acompanhamento" agora leva a `/minhas-inscricoes`; no mobile (<=768px) aparece hambúrguer que abre o menu com o mesmo link.
+- Verificado por screenshots (desktop e mobile). Testing agent indisponível (erro de filtro de conteúdo). Status mostrado é sempre "Pendente de pagamento" (igual à página de inscrição realizada).
