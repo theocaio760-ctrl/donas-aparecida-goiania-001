@@ -708,36 +708,41 @@ h2.tituloPagina span { border-bottom:0 !important; text-indent:0 !important; pad
 }
 </style>
 <div class="blocoPadrao"><div class="dados">
-<h1>Inscrição realizada</h1>
-<h2>Concurso Público - Polícia Civil de Pernambuco (PC_PE_26) - Edital nº 001/2026</h2>
-<div style="padding:14px 25px 30px 25px;font-family:Arial,Helvetica,sans-serif;color:#333;">
-<div style="background:#e8f5e9;border-left:5px solid #2e7d32;padding:14px 18px;margin:10px 0 24px 0;color:#1b5e20;">
-<p style="margin:0;font-size:15px;"><strong>Sua inscrição foi realizada com sucesso!</strong></p>
+<h1 style="font-size:30px;margin:0 0 6px 0;color:#02142c;">Inscrição realizada</h1>
+<h2 style="font-size:17px;font-weight:normal;color:#4a5866;margin:0 0 20px 0;">Concurso Público - Polícia Civil de Pernambuco (PC_PE_26) - Edital nº 001/2026</h2>
+<div style="padding:18px 28px 36px 28px;font-family:Arial,Helvetica,sans-serif;color:#333;">
+<div style="display:flex;align-items:center;gap:14px;background:#e8f5e9;border-left:5px solid #2e7d32;padding:16px 20px;margin:10px 0 28px 0;color:#1b5e20;border-radius:0 8px 8px 0;">
+<div style="flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:#2e7d32;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;">✓</div>
+<p style="margin:0;font-size:17px;"><strong>Sua inscrição foi realizada com sucesso!</strong></p>
 </div>
-<table style="font-size:15px;border-collapse:collapse;margin-top:8px;color:#222;">
-<tr>
-<td style="padding:8px 16px 8px 0;text-align:left;font-weight:bold;white-space:nowrap;">Número da Inscrição:</td>
-<td data-testid="r-inscricao" id="r-inscricao" style="padding:8px 0;font-size:18px;color:#1858BF;font-weight:bold;">—</td>
-</tr>
-<tr>
-<td style="padding:8px 16px 8px 0;text-align:left;font-weight:bold;white-space:nowrap;">Nome Completo:</td>
-<td data-testid="r-nome" id="r-nome" style="padding:8px 0;">—</td>
-</tr>
-<tr>
-<td style="padding:8px 16px 8px 0;text-align:left;font-weight:bold;white-space:nowrap;">CPF:</td>
-<td data-testid="r-cpf" id="r-cpf" style="padding:8px 0;">—</td>
-</tr>
-<tr>
-<td style="padding:8px 16px 8px 0;text-align:left;font-weight:bold;white-space:nowrap;">Vaga Escolhida:</td>
-<td data-testid="r-vaga" id="r-vaga" style="padding:8px 0;">—</td>
-</tr>
-<tr>
-<td style="padding:8px 16px 8px 0;text-align:left;font-weight:bold;white-space:nowrap;">Status:</td>
-<td data-testid="r-status" style="padding:8px 0;">
-<span style="display:inline-block;padding:6px 14px;background:#fff3cd;color:#856404;border:1px solid #ffeaa7;border-radius:999px;font-weight:bold;font-size:13px;">PENDENTE DE PAGAMENTO</span>
-</td>
-</tr>
-</table>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid #e4e9ef;border-radius:10px;overflow:hidden;margin-top:8px;">
+<div style="padding:18px 24px;border-bottom:1px solid #eef1f5;border-right:1px solid #eef1f5;background:#fbfcfd;">
+<div style="font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.4px;color:#5a6877;margin-bottom:6px;">Número da Inscrição</div>
+<div data-testid="r-inscricao" id="r-inscricao" style="font-size:24px;color:#1858BF;font-weight:bold;">—</div>
+</div>
+<div style="padding:18px 24px;border-bottom:1px solid #eef1f5;background:#fbfcfd;">
+<div style="font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.4px;color:#5a6877;margin-bottom:6px;">Status</div>
+<span data-testid="r-status" style="display:inline-block;padding:8px 18px;background:#fff3cd;color:#856404;border:1px solid #ffeaa7;border-radius:999px;font-weight:bold;font-size:14px;">PENDENTE DE PAGAMENTO</span>
+</div>
+<div style="padding:18px 24px;border-bottom:1px solid #eef1f5;border-right:1px solid #eef1f5;">
+<div style="font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.4px;color:#5a6877;margin-bottom:6px;">Nome Completo</div>
+<div data-testid="r-nome" id="r-nome" style="font-size:18px;color:#222;">—</div>
+</div>
+<div style="padding:18px 24px;border-bottom:1px solid #eef1f5;">
+<div style="font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.4px;color:#5a6877;margin-bottom:6px;">CPF</div>
+<div data-testid="r-cpf" id="r-cpf" style="font-size:18px;color:#222;">—</div>
+</div>
+<div style="padding:18px 24px;grid-column:1 / -1;">
+<div style="font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.4px;color:#5a6877;margin-bottom:6px;">Vaga Escolhida</div>
+<div data-testid="r-vaga" id="r-vaga" style="font-size:18px;color:#222;">—</div>
+</div>
+</div>
+<style>
+@media (max-width:640px){
+  #pgInformacoes .blocoPadrao div[style*="grid-template-columns:repeat(2,1fr)"]{grid-template-columns:1fr!important;}
+  #pgInformacoes .blocoPadrao div[style*="border-right:1px solid #eef1f5"]{border-right:0!important;}
+}
+</style>
 <div style="margin-top:32px;text-align:left;">
 <button data-testid="btn-pagar-inscricao" id="btn-pagar" onmouseout="this.style.background='#1858BF';this.style.borderColor='#1858BF';" onmouseover="this.style.background='#0f4cad';this.style.borderColor='#0f4cad';" style="padding:14px 32px;background:#1858BF;color:#ffffff;border:1px solid #1858BF;font-weight:bold;font-size:15px;cursor:pointer;border-radius:999px;letter-spacing:0.5px;text-transform:uppercase;transition:background .2s,border-color .2s;" type="button">Pagar Inscrição</button>
 </div>
