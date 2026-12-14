@@ -483,7 +483,7 @@ def _build_reminder_html(insc: Dict[str, Any]) -> str:
         + h('Detalhes do concurso')
         + tbl([row('Concurso', concurso), row('Edital', insc.get('edital') or '001/2026'),
                row('Banca organizadora', 'Cebraspe'),
-               row('Período de inscrições', '15/10/2026 a 16/12/2026 (horário de Brasília)')])
+               row('Período de inscrições', '15/10/2026 a 16/12/2026, até 23h59 (horário de Brasília)')])
         + link
         + '<p style="font-size:12px;color:#888;margin-top:24px">Se você já efetuou o pagamento, desconsidere este lembrete. '
         f'Enviado por {escape(EMAIL_FROM_NAME)}. Nunca pedimos sua senha ou dados de cartão por e-mail.</p>'
