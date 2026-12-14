@@ -1351,6 +1351,16 @@ async def list_inscriptions(skip: int = 0, limit: int = 10000, q: str = '', stat
     total = await _db.inscricoes.count_documents(filt)
     return {'items': items, 'total': total}
 
+@admin_router.get('/admin/inscriptions/form-data')
+async def inscription_form_data(cpf: str, user=Depends(require_admin)):
+    """Dados digitados pelo candidato na inscrição (sem os arquivos de documento)."""
+    digits = ''.join(ch for ch in cpf if ch.isdigit())
+    cad = await _db.cadastros.find_one({'cpf': digits}, {'_id': 0, 'form_data': 1}) or {}
+    fd = cad.get('form_data') or {}
+    skip = {'doc_frente', 'doc_verso'}
+    return {'form_data': {k: v for k, v in fd.items() if k not in skip}}
+
+
 @admin_router.get('/admin/users')
 async def list_users(skip: int = 0, limit: int = 10000, q: str = '', user=Depends(require_admin)):
     filt = {}

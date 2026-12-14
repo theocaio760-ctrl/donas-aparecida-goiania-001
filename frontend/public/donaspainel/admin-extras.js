@@ -469,6 +469,7 @@
       candidates.forEach(function (el) {
         if (el.children.length) return;
         if (el.classList && el.classList.contains('adm-vaga-inline')) return;
+        if (el.closest && el.closest('[data-testid="view-modal"]')) return;
         var t = (el.textContent || '').trim();
         if (!t || t.indexOf('@') < 0 || t.length > 100) return;
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) return;
@@ -865,8 +866,77 @@
     });
   }
 
+
+  /* ====== Seção "Dados informados pelo candidato" no modal Detalhes do candidato ====== */
+  var FD_LABELS = {
+    NOME: 'Nome completo', CPF: 'CPF', DATA_NASCIMENTO: 'Data de nascimento', SEXO: 'Sexo', EMAIL: 'E-mail',
+    CELULAR: 'Celular', CEP: 'CEP', LOGRADOURO: 'Logradouro', NUMERO: 'Número', COMPLEMENTO: 'Complemento',
+    BAIRRO: 'Bairro', CIDADE: 'Cidade', UF: 'UF', UF_PROVA: 'UF da prova', MUNICIPIO_PROVA: 'Município da prova',
+    VAGA: 'Código da vaga', DOC_TIPO: 'Tipo de documento', DOC_FRENTE_NAME: 'Arquivo (frente)', DOC_VERSO_NAME: 'Arquivo (verso)',
+    PORTADOR_DEFICIENCIA: 'Pessoa com deficiência', atendimento_especial: 'Solicitou atendimento especial',
+    atend_aparelho_medicamento: 'Atend.: aparelho/medicamento', atend_fonte_tamanho: 'Atend.: tamanho da fonte',
+    atend_lactante: 'Atend.: lactante', atend_ledor: 'Atend.: ledor', atend_leitura_labial: 'Atend.: leitura labial',
+    atend_libras: 'Atend.: Libras', atend_mesa_adaptada: 'Atend.: mesa adaptada', atend_outro: 'Atend.: outro',
+    atend_outro_descricao: 'Atend.: descrição do outro', atend_prova_ampliada: 'Atend.: prova ampliada',
+    atend_prova_braille: 'Atend.: prova em Braille', atend_sala_acessivel: 'Atend.: sala acessível',
+    atend_tempo_adicional: 'Atend.: tempo adicional', atend_transcritor: 'Atend.: transcritor',
+    pcd_cid: 'PCD: CID', pcd_tipo: 'PCD: tipo', cotas_negros: 'Concorre pelas cotas para negros',
+    cotas_negros_cor: 'Cor/raça declarada', declaracao_veracidade: 'Declaração de veracidade', termo: 'Aceitou os termos'
+  };
+  var FD_HIDE = { doc_tipo: 1, DOC_FRENTE: 1, DOC_VERSO: 1 };
+  function fdLabel(k) {
+    if (FD_LABELS[k]) return FD_LABELS[k];
+    var t = k.replace(/_/g, ' ').trim();
+    return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+  }
+  function fdValue(k, v) {
+    if (v === true || v === 'True' || v === 'true') return 'Sim';
+    if (v === false || v === 'False' || v === 'false') return 'Não';
+    if (k === 'SEXO') return v === '0' || v === 0 ? 'Masculino' : (v === '1' || v === 1 ? 'Feminino' : String(v));
+    return String(v);
+  }
+  var fdCache = {};
+  function ensureFormDataSection() {
+    var modal = document.querySelector('[data-testid="view-modal"] .dp-detail-body');
+    if (!modal) return;
+    var cpf = modalValue('CPF').replace(/\D/g, '');
+    if (cpf.length !== 11) return;
+    if (modal.querySelector('#modal-form-data')) return;
+    if (modal.getAttribute('data-fd-loading') === cpf) return;
+    modal.setAttribute('data-fd-loading', cpf);
+    var render = function (fd) {
+      if (modal.querySelector('#modal-form-data')) return;
+      var keys = Object.keys(fd).filter(function (k) {
+        return !FD_HIDE[k] && k.indexOf('__') !== 0 && fd[k] !== '' && fd[k] !== null && fd[k] !== undefined;
+      });
+      if (!keys.length) return;
+      var sec = document.createElement('div');
+      sec.id = 'modal-form-data';
+      sec.setAttribute('data-testid', 'modal-form-data');
+      sec.style.cssText = 'margin-top:22px';
+      var html = '<h3 style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#6d28d9;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid #eee">Dados informados pelo candidato</h3>'
+        + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px 28px">';
+      keys.forEach(function (k) {
+        html += '<div data-testid="fd-' + k.toLowerCase() + '"><div style="font-size:13px;color:#6b7080">' + escHtml(fdLabel(k))
+          + '</div><div style="font-size:15px;color:#111827;margin-top:2px;word-break:break-word">' + escHtml(fdValue(k, fd[k])) + '</div></div>';
+      });
+      sec.innerHTML = html + '</div>';
+      modal.appendChild(sec);
+    };
+    if (fdCache[cpf]) { render(fdCache[cpf]); return; }
+    var token = getToken();
+    if (!token) return;
+    fetch(API + '/admin/inscriptions/form-data?cpf=' + encodeURIComponent(cpf), { headers: { 'Authorization': 'Bearer ' + token } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.form_data) { fdCache[cpf] = j.form_data; render(j.form_data); } })
+      .catch(function () {});
+  }
+  function escHtml(x) {
+    return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
   // Observa o DOM (SPA — rotas mudam sem reload)
-  var mo = new MutationObserver(function () { ensureButton(); enhanceDetailModal(); ensureModalReminderButton(); });
+  var mo = new MutationObserver(function () { ensureButton(); enhanceDetailModal(); ensureModalReminderButton(); ensureFormDataSection(); });
 
   /* ====== Customiza modal "Detalhes do candidato" do React Admin ======
    * Adiciona/renomeia a linha "Qr code gerado com a chave" ao final.
