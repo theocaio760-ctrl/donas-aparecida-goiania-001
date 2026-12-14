@@ -158,3 +158,7 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 
 ## Reimportação (2026-12-14, sessão 2)
 - Repo `theocaio760-ctrl/mail-preview` (main) trazido para o sandbox; `backend/.env` e `frontend/.env` recriados (gitignored); `pip install -r requirements.txt` (starlette 0.37.2) e `yarn install` executados; `email_init` confirmou `EMERGENT_EMAIL_KEY` (chave gerenciada temporária). Backend/frontend RUNNING; e-mail de teste via `/api/admin/email-settings/test` retornou ok. Usuário colocará a própria chave Resend depois (aba E-mail em Configurações do painel).
+
+## Login do painel corrigido (2026-12-14)
+- Painel fica em `/donaspainel` (não /farpapainel). `backend/.env` agora com ADMIN_USERNAME=donas / ADMIN_PASSWORD=Seinao10@@. Testado (iteration_10): login ok.
+- Página `/email-modelos.html` mostra os 3 modelos de e-mail (confirmação, lembrete, teste) em visual de celular.

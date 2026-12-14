@@ -1,0 +1,28 @@
+{
+  "summary": "Verified admin panel login fix for 'Concurso PC PE 26' (Cebraspe clone). Backend /api/admin/auth/login now authenticates donas/Seinao10@@ returning 200+token; wrong password returns 401; /api/admin/auth/me returns 200 with token and 401 without. Frontend /donaspainel#/login logs in successfully to dashboard (no 'Credenciais inválidas'). Sidebar navigation (Inscrições, Configurações with Chave PIX/Telegram/E-mail tabs) all load without JS errors. email-modelos.html renders all 3 templates side-by-side correctly. All requested scenarios PASS.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard", "issues": ["Console warning from Recharts: chart container width(-1)/height(-1) on initial render (cosmetic, not blocking)"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_donas_panel_route.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "seed_admin() only inserts admin if not existing and does NOT update password_hash on change; credential rotation relies on .env matching the DB-seeded hash. Login worked because DB seed matched new creds, but future password changes in .env alone won't re-hash existing admin docs.",
+    "/app/memory/test_credentials.md is stale: it lists 'farpa / Ads102030' for /farpapainel, which does not match the active credentials 'donas / Seinao10@@' for /donaspainel. Recommend updating."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "Admin: donas / Seinao10@@ (verified working). Note: test_credentials.md is outdated (lists farpa/Ads102030).",
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Admin panel at /donaspainel#/login. Sidebar nav uses data-testid like nav-inscricoes, nav-configuracoes. Login inputs: first input=username, input[type=password]=senha, button name 'Entrar'. email-modelos.html is a static public preview page.",
+  "rca of the issue": "Original bug 'Credenciais inválidas' was caused by backend/.env ADMIN_USERNAME/ADMIN_PASSWORD not matching the attempted credentials. Main agent set ADMIN_USERNAME=donas, ADMIN_PASSWORD=Seinao10@@ and restarted backend, which re-seeded/matched the admin doc. Verified fix: login succeeds end-to-end."
+}
