@@ -1,0 +1,27 @@
+{
+  "summary": "Tested the fix for 'Local de prova' showing '-'. Backend only, 5/5 pytest passed. POST /api/track/registration (first stage cadastro, then finalized with no extra.localidade) stores inscricoes.localidade='Recife / PE' taken from form_data.MUNICIPIO_PROVA. An explicit extra.localidade takes priority, and the same cpf+cargo updates the existing record instead of adding a second one. Legacy case: after setting localidade to '-' in MongoDB, _with_localidade(doc) returns 'Recife / PE' from cadastros.form_data without changing the original dict. A doc that already has a value is left as-is, and with no cadastro the value stays '-'. _build_reminder_html shows 'Recife / PE' in the Local de prova row. Admin login works. /confirmacao.html loads (200) and its payload includes localidade: d.MUNICIPIO_PROVA. The confirmation email went to delivered@resend.dev only (202). POST /api/admin/inscriptions/send-reminders was NOT run on purpose: it queues reminders for EVERY unpaid finalized inscription in the DB, which could email real candidates.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/track/registration (_send_inscricao_email)", "issue": "The confirmation email uses insc_doc directly without _with_localidade. If the finalized payload has no localidade or form_data.MUNICIPIO_PROVA but the cadastro has it (saved at an earlier stage), the confirmation email still shows '-'. confirmacao.html now sends localidade, so the normal flow works."},
+      {"endpoint": "/api/track/registration", "issue": "When a finalized call is repeated for the same cpf+cargo, $set overwrites localidade with '-' if that payload has no localidade. Consider skipping localidade in $set when it is '-'."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_localidade_reminder.py", "/app/test_reports/pytest/pytest_localidade.xml"],
+  "action_items": [
+    "Optional: call _with_localidade(insc_doc) in _send_inscricao_email / the confirmation path",
+    "Optional: don't overwrite an existing localidade with '-' on repeated finalize"
+  ],
+  "critical_code_review_comments": [
+    "send-reminders has no way to target one inscription or a test mode, so it cannot be tested safely on a DB with real candidates",
+    "admin_routes.py is far over 700 lines; consider splitting it (email builders, tracking, reminders)"
+  ],
+  "updated_files": ["/app/backend/tests/test_localidade_reminder.py"],
+  "success_rate": {"backend": "100%", "frontend": "N/A (only checked that the page loads)"},
+  "test_credentials": "Admin donas / Seinao10@@ (from /app/memory/test_credentials.md) works",
+  "seed_data_creation": "Fake CPF 52998224725 (TEST_Localidade). After the run, inscricoes, cadastros, registrations and the 3 events for it were deleted with a filter on that CPF.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run with: pytest tests/test_localidade_reminder.py -p no:xdist (the module shares a fake CPF across tests). Do not call send-reminders while real data exists."
+}

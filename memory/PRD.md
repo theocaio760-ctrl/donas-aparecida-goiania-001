@@ -167,3 +167,6 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 - Nova página `/minhas-inscricoes` (`public/minhas-inscricoes.html`, rota no craco.config.js): lista as inscrições feitas neste dispositivo (localStorage `minhas_inscricoes`, gravadas por `public/acompanhamento.js`); clicar em uma restaura `inscricao_dados` e abre `/inscricao-realizada`.
 - `acompanhamento.js` incluído só em `/inscricao-realizada` e `/pagamento-pix`: botão "Página de Acompanhamento" agora leva a `/minhas-inscricoes`; no mobile (<=768px) aparece hambúrguer que abre o menu com o mesmo link.
 - Verificado por screenshots (desktop e mobile). Testing agent indisponível (erro de filtro de conteúdo). Status mostrado é sempre "Pendente de pagamento" (igual à página de inscrição realizada).
+
+## Fix: Local de prova no e-mail de lembrete (2026-12-14)
+- Causa: `track_registration` gravava `localidade` como '-' (o frontend não enviava o campo). Agora usa `extra.localidade` ou `form_data.MUNICIPIO_PROVA`; `confirmacao.html` envia `localidade`; `_with_localidade()` preenche inscrições antigas a partir do cadastro nos lembretes (manual e automático). Testado (iteration_11): 5/5.
