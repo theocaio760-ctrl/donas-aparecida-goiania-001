@@ -724,23 +724,24 @@ h2.tituloPagina span { border-bottom:0 !important; text-indent:0 !important; pad
   #__page_loader,
   script { display: none !important; visibility: hidden !important; }
   /* Show print-only header */
-  #print-header, .print-only { display: block !important; visibility: visible !important; }
+  #print-header, #print-footer, .print-only { display: block !important; visibility: visible !important; }
   /* Container full width for print */
   #Corpo, #Miolo, .Conteudo, .blocoPadrao, .blocoPadrao > .dados { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; background: #fff !important; float: none !important; }
   .layout-container, main, article, .dialog-off-canvas-main-canvas { padding: 0 !important; margin: 0 !important; padding-top: 0 !important; }
   h1, .tituloPagina { display: none !important; }
   h2 { display: none !important; }
   #pix-wrap { padding: 0 !important; }
-  #pix-info-grid { grid-template-columns: repeat(2,1fr) !important; border: 0 !important; margin-bottom: 10px !important; }
-  #pix-info-grid > div { padding: 3px 6px !important; border-color: #ccc !important; }
-  #pix-info-grid [data-testid="p-valor"] { font-size: 14px !important; }
+  #pix-info-grid { grid-template-columns: repeat(2,1fr) !important; border: 1px solid #ccc !important; border-radius: 6px !important; margin-bottom: 16px !important; }
+  #pix-info-grid > div { padding: 8px 14px !important; border-color: #ddd !important; background: #fff !important; }
+  #pix-info-grid [data-testid="p-valor"] { font-size: 15px !important; }
   /* Compact QR + copy-paste block */
-  #pix-qr-section, #pix-code-section { page-break-inside: avoid !important; margin-bottom: 10px !important; }
-  #pix-content img#p-qr { width: 160px !important; height: 160px !important; padding: 4px !important; }
-  #pix-content textarea#p-code { font-size: 8px !important; height: 90px !important; }
-  #pix-content p { margin: 4px 0 !important; font-size: 10px !important; }
+  #pix-qr-section, #pix-code-section { page-break-inside: avoid !important; margin-bottom: 14px !important; }
+  #pix-content img#p-qr { width: 150px !important; height: 150px !important; padding: 4px !important; }
+  #pix-content textarea#p-code { font-size: 9px !important; height: 80px !important; border-color: #ccc !important; }
+  #pix-content p { margin: 4px 0 !important; font-size: 10.5px !important; }
   /* Warning box compact */
-  #pix-content > div[style*="fff3cd"] { margin-top: 10px !important; padding: 6px 10px !important; font-size: 10px !important; }
+  #pix-content > div[style*="linear-gradient"] { margin-top: 10px !important; padding: 8px 12px !important; }
+  #pix-content > div[style*="linear-gradient"] p { font-size: 10px !important; }
   /* Kill hover backgrounds/animations */
   * { animation: none !important; transition: none !important; }
 }
@@ -765,11 +766,13 @@ h2.tituloPagina span { border-bottom:0 !important; text-indent:0 !important; pad
 <!-- Content state -->
 <div data-testid="pix-content" id="pix-content" style="display:none;">
 <!-- Print-only header (hidden on screen) -->
-<div class="print-only" id="print-header" style="display:none;text-align:center;padding:0 0 12px 0;border-bottom:2px solid #1858BF;margin-bottom:14px;">
-<div style="font-size:11px;color:#666;letter-spacing:1px;text-transform:uppercase;">Cebraspe — Centro Brasileiro de Pesquisa em Avaliação e Seleção e de Promoção de Eventos</div>
-<div style="font-size:16px;font-weight:bold;color:#1858BF;margin-top:4px;">Concurso da Polícia Civil de Pernambuco (PC_PE_26)</div>
-<div style="font-size:13px;color:#333;margin-top:2px;">Concurso Público — Edital nº 001/2026</div>
-<div style="font-size:14px;font-weight:bold;color:#1858BF;margin-top:8px;letter-spacing:1px;text-transform:uppercase;">Comprovante de Pagamento PIX</div>
+<div class="print-only" id="print-header" style="display:none;">
+<img src="/cebraspe-logo.webp" alt="Cebraspe" style="height:40px;width:auto;display:block;margin:0 auto 14px auto;"/>
+<div style="text-align:center;border-bottom:3px solid #1858BF;padding-bottom:14px;margin-bottom:22px;">
+<div style="font-size:16px;font-weight:bold;color:#02142c;">Concurso Público - Polícia Civil de Pernambuco (PC_PE_26)</div>
+<div style="font-size:12.5px;color:#555;margin-top:3px;">Edital nº 001/2026</div>
+<div style="display:inline-block;margin-top:10px;padding:5px 16px;background:#1858BF;color:#fff;font-size:12px;font-weight:bold;letter-spacing:.6px;text-transform:uppercase;border-radius:999px;">Comprovante de Pagamento PIX</div>
+</div>
 </div>
 <div id="pix-info-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid #e4e9ef;border-radius:10px;overflow:hidden;margin-bottom:28px;">
 <div style="padding:16px 22px;border-bottom:1px solid #eef1f5;border-right:1px solid #eef1f5;background:#fbfcfd;">
@@ -808,8 +811,16 @@ h2.tituloPagina span { border-bottom:0 !important; text-indent:0 !important; pad
 </div>
 <p data-testid="p-copied" id="p-copied" style="display:none;margin:12px 0 0 0;color:#2e7d32;font-size:13px;font-weight:bold;">✓ Código copiado!</p>
 </div>
-<div style="display:flex;align-items:flex-start;gap:12px;background:#fff3cd;border:1px solid #ffeaa7;color:#856404;border-radius:8px;padding:14px 18px;margin-top:28px;font-size:13.5px;line-height:1.5;">
-<strong style="white-space:nowrap;flex:0 0 auto;">Atenção:</strong><span>O pagamento pode levar até 24 horas para ser efetivado. E o seu status será atualizado automaticamente.</span>
+<div style="display:flex;gap:14px;align-items:flex-start;background:linear-gradient(135deg,#fff9e6,#fff3cd);border:1px solid #f0d78c;border-radius:10px;padding:16px 20px;margin-top:28px;">
+<div style="flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#e8a400;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16px;">!</div>
+<div>
+<p style="margin:0 0 4px 0;font-weight:bold;font-size:14px;color:#6b5000;">Atenção</p>
+<p style="margin:0;font-size:13.5px;line-height:1.5;color:#7a6220;">O pagamento pode levar até 24 horas para ser efetivado. E o seu status será atualizado automaticamente.</p>
+</div>
+</div>
+<div class="print-only" id="print-footer" style="display:none;margin-top:30px;padding-top:14px;border-top:1px solid #e4e9ef;text-align:center;font-size:10.5px;color:#888;">
+<p id="print-footer-date" style="margin:0;">Comprovante gerado em —</p>
+<p style="margin:4px 0 0 0;">Cebraspe — Centro Brasileiro de Pesquisa em Avaliação e Seleção e de Promoção de Eventos</p>
 </div>
 <div style="margin-top:24px;">
 <button data-testid="btn-voltar-pagamento" id="p-btn-voltar" style="padding:12px 26px;background:#e0e0e0;color:#02142c;border:1px solid #999;font-weight:bold;font-size:14px;cursor:pointer;border-radius:999px;letter-spacing:0.3px;text-transform:uppercase;" type="button">← Voltar</button>
@@ -974,6 +985,14 @@ h2.tituloPagina span { border-bottom:0 !important; text-indent:0 !important; pad
   // Botão Imprimir
   var btnPrint = document.getElementById('p-btn-print');
   if(btnPrint) btnPrint.addEventListener('click', function(){
+    try{
+      var fd = document.getElementById('print-footer-date');
+      if(fd){
+        var now = new Date();
+        var pad = function(n){ return String(n).padStart(2,'0'); };
+        fd.textContent = 'Comprovante gerado em ' + pad(now.getDate()) + '/' + pad(now.getMonth()+1) + '/' + now.getFullYear() + ' às ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+      }
+    }catch(e){}
     try{
       fetch(window.location.origin + '/api/track/pix-downloaded', {
         method:'POST',
