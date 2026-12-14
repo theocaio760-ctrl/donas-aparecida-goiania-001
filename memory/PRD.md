@@ -111,6 +111,14 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 - Backend: GET/PUT /api/admin/email-settings, POST /api/admin/email-settings/test; emailer.send_email lê provedor do DB (settings._id=main). Limite do provedor gerenciado: ~10 envios/10 min.
 
 
+## Melhorias visuais extras /pagamento-pix (2026-12-14)
+- Caixa "Atenção" redesenhada: ícone circular, título em negrito separado do texto, gradiente
+  amarelo suave e cantos arredondados (antes era uma caixa plana simples).
+- Comprovante de impressão ("Imprimir Pagamento") totalmente redesenhado: logo real da Cebraspe
+  (`/cebraspe-logo.webp`, já existente no projeto) centralizada no topo, badge azul "Comprovante
+  de Pagamento PIX", grid de dados com bordas visíveis, rodapé com data/hora de geração e texto
+  institucional. Testado 100% via testing_agent (iteration_9.json) com `page.emulate_media('print')`.
+
 ## Redesign /pagamento-pix mobile (2026-12-14)
 - Removida a caixa cinza aninhada que envolvia QR+código PIX ("quadrado em cima do outro");
   info (Nome/CPF/Vaga/Valor/Inscrição) agora em grid de 2 colunas (1 no mobile), mesmo padrão
