@@ -1,0 +1,39 @@
+{
+  "summary": "Frontend-only verification of the /inscricao-realizada mobile overflow/spacing bug fix. Tested with sessionStorage 'inscricao_dados' set (XANANA / 056.691.690-85 / Cargo 3: Escrivão de Polícia / protocolo 2026169085) across iPhone (390x844), Android (412x915) and desktop (1920x800) viewports. All 4 acceptance criteria for mobile PASS and desktop grid shows no regression. Bug fix confirmed independently.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_results_detail": {
+    "iphone_390x844": {
+      "horizontal_overflow": "PASS (scrollWidth=390 == innerWidth=390, diff=0)",
+      "card_layout": "card x=39, width=312, left/right margin=39px each - reasonable, no excessive wasted space",
+      "fields": "all present: r-inscricao=2026169085, r-status=PENDENTE DE PAGAMENTO, r-nome=XANANA, r-cpf=056.691.690-85, r-vaga=Cargo 3: Escrivão de Polícia",
+      "status_badge": "PASS - badge right=334 within card right=351, no overflow",
+      "pay_button": "PASS - visible and clickable"
+    },
+    "android_412x915": {
+      "horizontal_overflow": "PASS (scrollWidth=412 == innerWidth=412, diff=0)",
+      "card_layout": "card x=39, width=334, left/right margin=39px each",
+      "fields": "all present and legible",
+      "status_badge": "PASS - badge right=356 within card right=373, no overflow",
+      "pay_button": "PASS - visible"
+    },
+    "pay_button_navigation": "PASS - clicking btn-pagar-inscricao navigated to /pagamento-pix",
+    "desktop_1920x800": "PASS - grid-template-columns='384px 384px' (2 cols intact), scrollWidth=1920 == innerWidth=1920, no regression"
+  },
+  "test_report_links": ["/app/tests/test_inscricao_realizada_mobile.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Mobile overflow fix (box-sizing:border-box + max-width:100% on status badge, grid-template-columns:minmax(0,1fr), reduced .Miolo/.blocoPadrao/.dados padding) works correctly and did not regress desktop.",
+    "Non-blocking: console shows many 'Failed to decode downloaded font: data:font/woff2;base64,' warnings (empty base64 font data URIs) and a Cloudflare beacon.min.js blocked by CSP. These are cosmetic/third-party and do not affect the page layout or functionality, but main agent may want to clean up the empty font data URIs."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "100%"},
+  "seed_data_creation": "None - page reads from sessionStorage only, no DB writes.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Page /inscricao-realizada renders purely from sessionStorage 'inscricao_dados' (JSON). To test, goto the page, set sessionStorage via page.evaluate, then reload. Backend URL used from /app/frontend/.env (b57b732d...preview.emergentagent.com). Mobile overflow bug is confirmed FIXED on both iPhone and Android viewports."
+}
