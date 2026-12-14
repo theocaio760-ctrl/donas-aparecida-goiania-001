@@ -594,6 +594,9 @@ async def send_single_reminder(data: SingleReminderIn, user=Depends(require_admi
         email_id = await send_email(to=[to], subject=f'Lembrete: pagamento pendente - {EMAIL_FROM_NAME}',
                                     html=_build_reminder_html(await _with_localidade(doc)))
     except HTTPException as e:
+        if e.status_code == 429:
+            e = HTTPException(429, 'Limite de envios da chave de e-mail atingido (cerca de 10 e-mails a cada 10 minutos). '
+                                   'Aguarde alguns minutos e tente novamente.')
         log.update({'status': 'failed', 'error': str(e.detail)[:200]})
         await _db.reminder_logs.insert_one(log)
         await insert_event('email_falha', f"Falha ao enviar lembrete - {doc.get('nome') or 'Candidato'}",
