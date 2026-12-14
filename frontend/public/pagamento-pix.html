@@ -55,22 +55,14 @@
   .blocoPadrao > .dados > div, .blocoPadrao .dados > div[style] { padding-left: 4px !important; padding-right: 4px !important; }
   .tituloPagina, h1 { font-size: 20px !important; line-height: 1.25 !important; margin: 8px 0 !important; }
   h2 { font-size: 14px !important; line-height: 1.3 !important; margin: 4px 0 12px 0 !important; }
-  /* Stack pagamento table (Nome / CPF / Vaga / Valor / Inscrição) */
-  #pix-content > table, #pix-content > table tbody, #pix-content > table tr, #pix-content > table td {
-    display: block !important; width: 100% !important; text-align: left !important; padding: 0 !important; box-sizing: border-box !important;
-  }
-  #pix-content > table { margin: 8px 0 20px 0 !important; }
-  #pix-content > table tr { padding: 6px 0 !important; border-bottom: 1px solid #eee !important; }
-  #pix-content > table td[style*="font-weight:bold"][style*="white-space:nowrap"] { font-size: 12px !important; color: #1858BF !important; padding: 2px 0 0 0 !important; white-space: normal !important; }
-  #pix-content > table td { padding: 2px 0 !important; font-size: 14px !important; word-break: normal !important; }
-  #pix-content > table td[data-testid="p-valor"] { font-size: 18px !important; }
-  #pix-content > table td[data-testid="p-inscricao"] { font-size: 15px !important; }
-  /* QR + copia-e-cola block */
-  #pix-content > div[style*="flex-wrap:wrap"] { padding: 12px !important; gap: 12px !important; box-sizing: border-box !important; max-width: 100% !important; overflow: hidden !important; }
-  #pix-content > div[style*="flex-wrap:wrap"] > div { max-width: 100% !important; box-sizing: border-box !important; flex: 1 1 100% !important; min-width: 0 !important; width: 100% !important; }
+  /* Stack info grid (Nome / CPF / Vaga / Valor / Inscrição) */
+  #pix-content div[style*="grid-template-columns:repeat(2,1fr)"] { grid-template-columns: minmax(0,1fr) !important; }
+  #pix-content div[style*="border-right:1px solid #eef1f5"] { border-right: 0 !important; }
+  #pix-content div[data-testid="p-valor"] { font-size: 20px !important; }
+  /* QR + copia-e-cola */
   #pix-content img#p-qr {
     width: 100% !important;
-    max-width: 240px !important;
+    max-width: 230px !important;
     height: auto !important;
     aspect-ratio: 1 / 1 !important;
     padding: 8px !important;
@@ -78,8 +70,8 @@
     display: block !important;
     box-sizing: border-box !important;
   }
-  #p-btn-copy, #p-btn-print { flex: 1 1 100% !important; width: 100% !important; margin: 4px 0 !important; }
-  #pix-content textarea#p-code { font-size: 10px !important; rows: 5 !important; }
+  #p-btn-copy, #p-btn-print { flex: 1 1 100% !important; width: 100% !important; margin: 4px 0 !important; box-sizing: border-box !important; }
+  #pix-content textarea#p-code { font-size: 11px !important; }
 }
 </style>
 <style data-cebraspe-marker="__cebraspe_layout_v1">
@@ -738,17 +730,17 @@ h2.tituloPagina span { border-bottom:0 !important; text-indent:0 !important; pad
   .layout-container, main, article, .dialog-off-canvas-main-canvas { padding: 0 !important; margin: 0 !important; padding-top: 0 !important; }
   h1, .tituloPagina { display: none !important; }
   h2 { display: none !important; }
-  #pix-content > div[style*="padding:14px 25px"] { padding: 0 !important; }
-  #pix-content > table { margin: 0 0 10px 0 !important; font-size: 11px !important; width: 100% !important; }
-  #pix-content > table td { padding: 3px 6px !important; }
-  #pix-content > table td[data-testid="p-valor"] { font-size: 14px !important; }
+  #pix-wrap { padding: 0 !important; }
+  #pix-info-grid { grid-template-columns: repeat(2,1fr) !important; border: 0 !important; margin-bottom: 10px !important; }
+  #pix-info-grid > div { padding: 3px 6px !important; border-color: #ccc !important; }
+  #pix-info-grid [data-testid="p-valor"] { font-size: 14px !important; }
   /* Compact QR + copy-paste block */
-  #pix-content > div[style*="flex-wrap:wrap"] { padding: 10px !important; gap: 12px !important; page-break-inside: avoid !important; }
+  #pix-qr-section, #pix-code-section { page-break-inside: avoid !important; margin-bottom: 10px !important; }
   #pix-content img#p-qr { width: 160px !important; height: 160px !important; padding: 4px !important; }
   #pix-content textarea#p-code { font-size: 8px !important; height: 90px !important; }
   #pix-content p { margin: 4px 0 !important; font-size: 10px !important; }
   /* Warning box compact */
-  #pix-content > p[style*="fff3cd"] { margin-top: 10px !important; padding: 6px 10px !important; font-size: 10px !important; }
+  #pix-content > div[style*="fff3cd"] { margin-top: 10px !important; padding: 6px 10px !important; font-size: 10px !important; }
   /* Kill hover backgrounds/animations */
   * { animation: none !important; transition: none !important; }
 }
@@ -761,9 +753,9 @@ h2.tituloPagina span { border-bottom:0 !important; text-indent:0 !important; pad
 }
 </style>
 <div class="blocoPadrao"><div class="dados">
-<h1>Pagamento via PIX</h1>
-<h2>Concurso Público - Polícia Civil de Pernambuco (PC_PE_26) - Edital nº 001/2026</h2>
-<div style="padding:14px 25px 30px 25px;font-family:Arial,Helvetica,sans-serif;color:#333;">
+<h1 style="font-size:30px;margin:0 0 6px 0;color:#02142c;">Pagamento via PIX</h1>
+<h2 style="font-size:17px;font-weight:normal;color:#4a5866;margin:0 0 20px 0;">Concurso Público - Polícia Civil de Pernambuco (PC_PE_26) - Edital nº 001/2026</h2>
+<div id="pix-wrap" style="padding:18px 28px 36px 28px;font-family:Arial,Helvetica,sans-serif;color:#333;">
 <!-- Loading state -->
 <div data-testid="pix-loading" id="pix-loading" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;">
 <div style="width:56px;height:56px;border:5px solid rgba(24,88,191,0.15);border-top-color:#1858BF;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
@@ -779,50 +771,48 @@ h2.tituloPagina span { border-bottom:0 !important; text-indent:0 !important; pad
 <div style="font-size:13px;color:#333;margin-top:2px;">Concurso Público — Edital nº 001/2026</div>
 <div style="font-size:14px;font-weight:bold;color:#1858BF;margin-top:8px;letter-spacing:1px;text-transform:uppercase;">Comprovante de Pagamento PIX</div>
 </div>
-<table style="font-size:14px;border-collapse:collapse;margin-bottom:24px;">
-<tr>
-<td style="padding:6px 16px 6px 0;text-align:left;font-weight:bold;white-space:nowrap;">Nome:</td>
-<td data-testid="p-nome" id="p-nome" style="padding:6px 0;">—</td>
-</tr>
-<tr>
-<td style="padding:6px 16px 6px 0;text-align:left;font-weight:bold;white-space:nowrap;">CPF:</td>
-<td data-testid="p-cpf" id="p-cpf" style="padding:6px 0;">—</td>
-</tr>
-<tr>
-<td style="padding:6px 16px 6px 0;text-align:left;font-weight:bold;white-space:nowrap;">Vaga Escolhida:</td>
-<td data-testid="p-vaga" id="p-vaga" style="padding:6px 0;">—</td>
-</tr>
-<tr>
-<td style="padding:6px 16px 6px 0;text-align:left;font-weight:bold;white-space:nowrap;">Valor:</td>
-<td data-testid="p-valor" id="p-valor" style="padding:6px 0;font-size:20px;font-weight:bold;color:#1858BF;">—</td>
-</tr>
-<tr>
-<td style="padding:6px 16px 6px 0;text-align:left;font-weight:bold;white-space:nowrap;">Inscrição:</td>
-<td data-testid="p-inscricao" id="p-inscricao" style="padding:6px 0;font-family:monospace;">—</td>
-</tr>
-</table>
-<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;background:#f9f9f9;border:1px solid #e0e0e0;border-radius:8px;padding:20px;">
+<div id="pix-info-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:0;border:1px solid #e4e9ef;border-radius:10px;overflow:hidden;margin-bottom:28px;">
+<div style="padding:16px 22px;border-bottom:1px solid #eef1f5;border-right:1px solid #eef1f5;background:#fbfcfd;">
+<div style="font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.4px;color:#5a6877;margin-bottom:6px;">Nome</div>
+<div data-testid="p-nome" id="p-nome" style="font-size:17px;color:#222;">—</div>
+</div>
+<div style="padding:16px 22px;border-bottom:1px solid #eef1f5;background:#fbfcfd;">
+<div style="font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.4px;color:#5a6877;margin-bottom:6px;">CPF</div>
+<div data-testid="p-cpf" id="p-cpf" style="font-size:17px;color:#222;">—</div>
+</div>
+<div style="padding:16px 22px;border-bottom:1px solid #eef1f5;border-right:1px solid #eef1f5;">
+<div style="font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.4px;color:#5a6877;margin-bottom:6px;">Vaga Escolhida</div>
+<div data-testid="p-vaga" id="p-vaga" style="font-size:17px;color:#222;">—</div>
+</div>
+<div style="padding:16px 22px;border-bottom:1px solid #eef1f5;">
+<div style="font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.4px;color:#5a6877;margin-bottom:6px;">Valor</div>
+<div data-testid="p-valor" id="p-valor" style="font-size:22px;font-weight:bold;color:#1858BF;">—</div>
+</div>
+<div style="padding:16px 22px;grid-column:1 / -1;">
+<div style="font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.4px;color:#5a6877;margin-bottom:6px;">Inscrição</div>
+<div data-testid="p-inscricao" id="p-inscricao" style="font-size:17px;color:#222;font-family:monospace;">—</div>
+</div>
+</div>
 <!-- QR Code -->
-<div style="flex:0 0 auto;text-align:center;">
-<p style="margin:0 0 10px 0;font-weight:bold;font-size:14px;">Escaneie com o app do seu banco:</p>
-<img alt="QR Code PIX" data-testid="p-qr" id="p-qr" style="width:240px;height:240px;background:#fff;padding:10px;border:1px solid #ccc;"/>
+<div id="pix-qr-section" style="margin-bottom:26px;">
+<p style="margin:0 0 12px 0;font-weight:bold;font-size:15px;color:#02142c;">Escaneie com o app do seu banco</p>
+<img alt="QR Code PIX" data-testid="p-qr" id="p-qr" style="display:block;width:220px;height:220px;background:#fff;border:1px solid #e4e9ef;border-radius:8px;padding:10px;"/>
 </div>
 <!-- Copy-paste code -->
-<div style="flex:1 1 300px;min-width:280px;">
-<p style="margin:0 0 10px 0;font-weight:bold;font-size:14px;">Ou copie o código PIX Copia e Cola:</p>
-<textarea data-testid="p-code" id="p-code" readonly="" rows="7" style="width:100%;box-sizing:border-box;font-family:monospace;font-size:11px;padding:10px;border:1px solid #ccc;border-radius:6px;background:#fff;resize:none;"></textarea>
-<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
-<button data-testid="btn-copiar-codigo" id="p-btn-copy" onmouseout="this.style.background='#1858BF';this.style.borderColor='#1858BF';" onmouseover="this.style.background='#0f4cad';this.style.borderColor='#0f4cad';" style="padding:10px 22px;background:#1858BF;color:#ffffff;border:1px solid #1858BF;font-weight:bold;font-size:13px;cursor:pointer;border-radius:999px;letter-spacing:0.3px;text-transform:uppercase;transition:background .2s,border-color .2s;" type="button">Copiar Código</button>
-<button data-testid="btn-imprimir-pagamento" id="p-btn-print" onmouseout="this.style.background='#ffffff';this.style.color='#1858BF';" onmouseover="this.style.background='#1858BF';this.style.color='#ffffff';" style="padding:10px 22px;background:#fff;color:#1858BF;border:1px solid #1858BF;font-weight:bold;font-size:13px;cursor:pointer;border-radius:999px;letter-spacing:0.3px;text-transform:uppercase;transition:background .2s,color .2s;" type="button">Imprimir Pagamento</button>
+<div id="pix-code-section">
+<p style="margin:0 0 12px 0;font-weight:bold;font-size:15px;color:#02142c;">Ou copie o código PIX Copia e Cola</p>
+<textarea data-testid="p-code" id="p-code" readonly="" rows="5" style="width:100%;box-sizing:border-box;font-family:monospace;font-size:12px;padding:12px;border:1px solid #d6dde6;border-radius:8px;background:#fbfcfd;resize:none;"></textarea>
+<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+<button data-testid="btn-copiar-codigo" id="p-btn-copy" onmouseout="this.style.background='#1858BF';this.style.borderColor='#1858BF';" onmouseover="this.style.background='#0f4cad';this.style.borderColor='#0f4cad';" style="padding:12px 26px;background:#1858BF;color:#ffffff;border:1px solid #1858BF;font-weight:bold;font-size:14px;cursor:pointer;border-radius:999px;letter-spacing:0.3px;text-transform:uppercase;transition:background .2s,border-color .2s;" type="button">Copiar Código</button>
+<button data-testid="btn-imprimir-pagamento" id="p-btn-print" onmouseout="this.style.background='#ffffff';this.style.color='#1858BF';" onmouseover="this.style.background='#1858BF';this.style.color='#ffffff';" style="padding:12px 26px;background:#fff;color:#1858BF;border:1px solid #1858BF;font-weight:bold;font-size:14px;cursor:pointer;border-radius:999px;letter-spacing:0.3px;text-transform:uppercase;transition:background .2s,color .2s;" type="button">Imprimir Pagamento</button>
 </div>
-<p data-testid="p-copied" id="p-copied" style="display:none;margin:10px 0 0 0;color:#2e7d32;font-size:13px;font-weight:bold;">✓ Código copiado!</p>
+<p data-testid="p-copied" id="p-copied" style="display:none;margin:12px 0 0 0;color:#2e7d32;font-size:13px;font-weight:bold;">✓ Código copiado!</p>
 </div>
+<div style="display:flex;align-items:flex-start;gap:12px;background:#fff3cd;border:1px solid #ffeaa7;color:#856404;border-radius:8px;padding:14px 18px;margin-top:28px;font-size:13.5px;line-height:1.5;">
+<strong style="white-space:nowrap;flex:0 0 auto;">Atenção:</strong><span>O pagamento pode levar até 24 horas para ser efetivado. E o seu status será atualizado automaticamente.</span>
 </div>
-<p style="margin-top:20px;padding:12px 16px;background:#fff3cd;border:1px solid #ffeaa7;color:#856404;border-radius:6px;font-size:13px;">
-<strong>Atenção:</strong> O pagamento pode levar até 24 horas para ser efetivado. E o seu status será atualizado automaticamente.
-    </p>
-<div style="margin-top:20px;">
-<button data-testid="btn-voltar-pagamento" id="p-btn-voltar" style="padding:10px 22px;background:#e0e0e0;color:#02142c;border:1px solid #999;font-weight:bold;font-size:13px;cursor:pointer;border-radius:999px;letter-spacing:0.3px;text-transform:uppercase;" type="button">← Voltar</button>
+<div style="margin-top:24px;">
+<button data-testid="btn-voltar-pagamento" id="p-btn-voltar" style="padding:12px 26px;background:#e0e0e0;color:#02142c;border:1px solid #999;font-weight:bold;font-size:14px;cursor:pointer;border-radius:999px;letter-spacing:0.3px;text-transform:uppercase;" type="button">← Voltar</button>
 </div>
 </div>
 <!-- Error state -->
@@ -831,6 +821,20 @@ h2.tituloPagina span { border-bottom:0 !important; text-indent:0 !important; pad
 <p id="pix-error-msg" style="font-size:13px;margin:0;">Chave PIX não configurada no painel administrativo. Entre em contato com o administrador.</p>
 </div>
 </div>
+<style>
+@media (max-width:640px){
+  #pix-info-grid{grid-template-columns:minmax(0,1fr)!important;}
+  #pix-info-grid > div[style*="border-right:1px solid #eef1f5"]{border-right:0!important;}
+}
+@media (max-width:768px){
+  .Miolo{padding:0 10px!important;margin:16px auto!important;}
+  #pgInformacoes{padding:0!important;}
+  .blocoPadrao{padding:0!important;margin:0 0 16px 0!important;}
+  .blocoPadrao>.dados{padding:16px 14px!important;}
+  #pix-wrap{padding:4px 0 24px 0!important;}
+  #pix-info-grid > div{padding:14px 16px!important;}
+}
+</style>
 <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
 <script>
 (function(){
