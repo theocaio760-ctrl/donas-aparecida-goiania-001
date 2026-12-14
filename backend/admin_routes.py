@@ -466,7 +466,7 @@ async def _send_inscricao_email(insc: Dict[str, Any]):
     try:
         await send_email(
             to=[to],
-            subject=f"Inscrição confirmada - {EMAIL_FROM_NAME}",
+            subject=f"Inscrição realizada - {EMAIL_FROM_NAME}",
             html=html,
             idempotency_key=f"inscricao-{insc.get('id') or protocolo}",
         )
