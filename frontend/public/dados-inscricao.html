@@ -1308,6 +1308,7 @@ function __handleDocTipo(v){
       var f1 = frenteFile && frenteFile.files && frenteFile.files[0];
       var f2 = versoFile && versoFile.files && versoFile.files[0];
       Promise.all([fileToB64(f1), fileToB64(f2)]).then(function(bufs){
+        if(!bufs[0] && !bufs[1]) return;
         window.__post('/api/track/documents', {
           cpf: data.CPF || '',
           doc_tipo: data.DOC_TIPO || 'RG',

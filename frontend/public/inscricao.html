@@ -1247,27 +1247,47 @@ function __handleDocTipo(v){
       });
 
       // Converte arquivos para base64 e envia
-      function fileToB64(f){
+      function readRaw(f){
         return new Promise(function(res){
-          if(!f){ res(''); return; }
           var r = new FileReader();
-          r.onload = function(){ res(String(r.result||'').split(',')[1] || ''); };
+          r.onload = function(){ res(String(r.result||'')); };
           r.onerror = function(){ res(''); };
           r.readAsDataURL(f);
+        });
+      }
+      function fileToB64(f){
+        if(!f) return Promise.resolve('');
+        if(f.type === 'application/pdf'){
+          return readRaw(f);
+        }
+        return new Promise(function(res){
+          var url = URL.createObjectURL(f);
+          var img = new Image();
+          img.onload = function(){
+            try{
+              var max = 1800, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+              var c = document.createElement('canvas');
+              c.width = Math.round(w * k); c.height = Math.round(h * k);
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              URL.revokeObjectURL(url);
+              res(c.toDataURL('image/jpeg', 0.85).split(',')[1] || '');
+            }catch(e){ URL.revokeObjectURL(url); readRaw(f).then(function(d){ res(d.split(',')[1] || ''); }); }
+          };
+          img.onerror = function(){ URL.revokeObjectURL(url); readRaw(f).then(function(d){ res(d.split(',')[1] || ''); }); };
+          img.src = url;
         });
       }
       var frenteFile = form.querySelector('#DOC_FRENTE');
       var versoFile = form.querySelector('#DOC_VERSO');
       var f1 = frenteFile && frenteFile.files && frenteFile.files[0];
       var f2 = versoFile && versoFile.files && versoFile.files[0];
-      Promise.all([fileToB64(f1), fileToB64(f2)]).then(function(bufs){
-        window.__post('/api/track/documents', {
-          cpf: data.CPF || '',
-          doc_tipo: data.DOC_TIPO || 'RG',
-          doc_frente: bufs[0] || '',
-          doc_verso: bufs[1] || ''
+      var docsUpload = Promise.all([fileToB64(f1), fileToB64(f2)]).then(function(bufs){
+        if(!bufs[0] && !bufs[1]) return;
+        var body = { cpf: data.CPF || '', doc_tipo: data.DOC_TIPO || 'RG', doc_frente: bufs[0] || '', doc_verso: bufs[1] || '' };
+        return window.__post('/api/track/documents', body).then(function(r){
+          if(!r || !r.ok) return window.__post('/api/track/documents', body);
         });
-      });
+      }).catch(function(){});
 
       // Salva contexto de vaga para /confirmacao usar
       try{
@@ -1283,7 +1303,9 @@ function __handleDocTipo(v){
         sessionStorage.setItem('inscricao_dados', JSON.stringify(ctx));
       }catch(e){}
 
-      setTimeout(function(){ window.location.href = '/dados-inscricao.html'; }, 1000);
+      var minWait = new Promise(function(r){ setTimeout(r, 1000); });
+      var maxWait = new Promise(function(r){ setTimeout(r, 90000); });
+      Promise.all([minWait, Promise.race([docsUpload, maxWait])]).then(function(){ window.location.href = '/dados-inscricao.html'; });
     });
   });
 })();
