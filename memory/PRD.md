@@ -109,3 +109,12 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 - Painel > Configurações agora tem abas Chave PIX | Telegram | E-mail (injetadas por admin-extras.js sobre o bundle React).
 - Aba E-mail: provedor (chave provisória Emergent | Resend próprio), chave API (mascarada), remetente, nome, responder-para, lembrete automático (20 min, 1 envio/min, default OFF), e-mail de teste.
 - Backend: GET/PUT /api/admin/email-settings, POST /api/admin/email-settings/test; emailer.send_email lê provedor do DB (settings._id=main). Limite do provedor gerenciado: ~10 envios/10 min.
+
+
+## Reimportação e setup do ambiente (2026-12-14)
+- Repositório re-trazido para o sandbox nesta sessão (branch main); `backend/.env` e
+  `frontend/.env` estavam ausentes e foram recriados; `pip install -r requirements.txt` e
+  `yarn install` executados; `EMERGENT_EMAIL_KEY` reprovisionada via `email_init` (chave
+  gerenciada Emergent, temporária — usuário trocará pela própria chave quando o projeto
+  estiver pronto). Backend e frontend confirmados rodando (supervisor + curl `/api/` 200 +
+  screenshot da home PC_PE_26 OK).

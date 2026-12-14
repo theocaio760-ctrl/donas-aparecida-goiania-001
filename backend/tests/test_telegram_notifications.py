@@ -30,7 +30,7 @@ from admin_routes import (
     _format_data_hora_brt,
 )
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://tudo-rodando--59jdyix4.preview.emergentagent.com').rstrip('/')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://mailer-sandbox-1--07gvozb3.preview.emergentagent.com').rstrip('/')
 ADMIN_USER = 'farpa'
 ADMIN_PASS = 'Ads102030'
 
