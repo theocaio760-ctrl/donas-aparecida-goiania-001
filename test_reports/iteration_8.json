@@ -1,0 +1,29 @@
+{
+  "summary": "Frontend-only visual + interaction testing of /pagamento-pix mobile redesign (grid 2-col desktop / 1-col mobile, removed nested gray box around QR+code). Tested via real inscription token (?t=aac58228-...) at mobile 390x844, mobile 412x915, and desktop 1280x900. All acceptance criteria passed: no horizontal overflow, correct responsive grid, discrete cell borders, QR and copia-e-cola in separate simple sections, full-width stacked buttons on mobile, 'Atenção:' label not wrapping, Copiar Código shows confirmation, Voltar navigates to /inscricao-realizada, real fee value (R$ 250,00) displayed. No app console errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Console shows CSP block for Cloudflare beacon (static.cloudflareinsights.com) - harmless external analytics, not an app error; can be ignored or removed.",
+    "Multiple 'Failed to decode downloaded font: data:font/woff2;base64,' warnings from empty base64 @font-face declarations in the saved template - cosmetic, pre-existing, no functional impact."
+  ],
+  "updated_files": [],
+  "detailed_results": {
+    "mobile_390x844": {"overflow": "NONE (scrollWidth 390 == innerWidth 390)", "grid_columns": "1 col (310px)", "qr_visible": true, "qr_width": "230px", "code_visible": true, "copy_button_width": "304px (full-width)", "atencao_label": "single line (height 20.25 == lineHeight 20.25, no wrap)"},
+    "mobile_412x915": {"overflow": "NONE (412 == 412)"},
+    "desktop_1280x900": {"grid_columns": "2 cols (384px 384px)", "nome": "XANANA", "vaga": "Cargo 3: Escrivão de Polícia", "valor": "R$ 250,00 (real inscription value)"},
+    "copy_button": "PASS - pix code (145 chars) copied, confirmation '✓ Código copiado!' shown",
+    "voltar_button": "PASS - navigated to /inscricao-realizada",
+    "regression_token_flow": "PASS - /api/public/inscricao/{token} returns real data; real fee value (not fixed) shown"
+  },
+  "success_rate": {"backend": "N/A (frontend-only)", "frontend": "100%"},
+  "seed_data_creation": "None. Used existing real inscription (XANANA, id aac58228-37fb-4f47-813d-adc98f171952) read-only via ?t= token. No data created or modified.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "pagamento-pix.html redesign fully validated. Real test token: aac58228-37fb-4f47-813d-adc98f171952 (public GET /api/public/inscricao/{id}). Frontend URL from .env: b57b732d-...preview.emergentagent.com. Only 1 inscription exists in 'inscricoes' collection."
+}

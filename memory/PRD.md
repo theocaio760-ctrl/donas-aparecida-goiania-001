@@ -111,6 +111,12 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 - Backend: GET/PUT /api/admin/email-settings, POST /api/admin/email-settings/test; emailer.send_email lê provedor do DB (settings._id=main). Limite do provedor gerenciado: ~10 envios/10 min.
 
 
+## Redesign /pagamento-pix mobile (2026-12-14)
+- Removida a caixa cinza aninhada que envolvia QR+código PIX ("quadrado em cima do outro");
+  info (Nome/CPF/Vaga/Valor/Inscrição) agora em grid de 2 colunas (1 no mobile), mesmo padrão
+  visual usado em `inscricao-realizada.html`. QR e código PIX em seções simples, sem caixas extras.
+  Testado 100% pelo testing_agent (iteration_8.json) em mobile (390/412px) e desktop, sem overflow.
+
 ## E-mails e botão de pagamento por token (2026-12-14)
 - Removida a logo de terceiros (Cebraspe) e a barra azul pesada dos e-mails de confirmação e
   lembrete (proibido pelas regras de segurança de e-mail — logo de terceiros não pode ser usada);
