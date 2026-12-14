@@ -170,3 +170,7 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 
 ## Fix: Local de prova no e-mail de lembrete (2026-12-14)
 - Causa: `track_registration` gravava `localidade` como '-' (o frontend não enviava o campo). Agora usa `extra.localidade` ou `form_data.MUNICIPIO_PROVA`; `confirmacao.html` envia `localidade`; `_with_localidade()` preenche inscrições antigas a partir do cadastro nos lembretes (manual e automático). Testado (iteration_11): 5/5.
+
+## Lembrete individual no modal (2026-12-14)
+- Botão "Enviar lembrete" no cabeçalho do modal "Detalhes do candidato" (Inscrições → Exibir), injetado em `donaspainel/admin-extras.js` (`ensureModalReminderButton`). Chama `POST /api/admin/inscriptions/send-reminder {protocolo, cpf}` (404/409 pago/400 sem e-mail; ignora o cooldown de 1h do envio em massa; registra em reminder_logs e evento). Testado (iteration_12) 100%.
+- Pendência visível: no modal, o campo "E-mail" mostra o cargo em vez do e-mail (bug antigo do bundle).
