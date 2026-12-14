@@ -352,4 +352,23 @@ html body .page-concursos__list li a.ceb-m-cta{display:none}
     }).catch(function(){});
   } catch(e) {}
 })();
-</script></body></html>
+</script><style id="__go_loader_css">
+#__go_loader{position:fixed;inset:0;background:rgba(255,255,255,.92);z-index:2147483646;display:none;align-items:center;justify-content:center}
+#__go_loader.show{display:flex}
+#__go_loader .__spinner{width:52px;height:52px;border:4px solid #e4e9ef;border-top-color:#1858BF;border-radius:50%;animation:__go_spin .8s linear infinite}
+@keyframes __go_spin{to{transform:rotate(360deg)}}
+</style>
+<div aria-hidden="true" id="__go_loader" data-testid="inscricao-loader"><div class="__spinner"></div></div>
+<script id="__go_loader_js">
+(function(){
+  var L=document.getElementById('__go_loader'),busy=false;
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href="/termos.html"]');
+    if(!a||busy) return;
+    e.preventDefault(); busy=true; L.classList.add('show');
+    setTimeout(function(){ window.location.href='/termos.html'; },1000);
+  },true);
+  window.addEventListener('pageshow',function(ev){ if(ev.persisted){busy=false;L.classList.remove('show');} });
+})();
+</script>
+</body></html>
