@@ -710,7 +710,7 @@ h2.tituloPagina span { border-bottom:0 !important; text-indent:0 !important; pad
 <div class="blocoPadrao"><div class="dados">
 <h1 style="font-size:30px;margin:0 0 6px 0;color:#02142c;">Inscrição realizada</h1>
 <h2 style="font-size:17px;font-weight:normal;color:#4a5866;margin:0 0 20px 0;">Concurso Público - Polícia Civil de Pernambuco (PC_PE_26) - Edital nº 001/2026</h2>
-<div style="padding:18px 28px 36px 28px;font-family:Arial,Helvetica,sans-serif;color:#333;">
+<div id="insc-result-card" style="padding:18px 28px 36px 28px;font-family:Arial,Helvetica,sans-serif;color:#333;">
 <div style="display:flex;align-items:center;gap:14px;background:#e8f5e9;border-left:5px solid #2e7d32;padding:16px 20px;margin:10px 0 28px 0;color:#1b5e20;border-radius:0 8px 8px 0;">
 <div style="flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:#2e7d32;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;">✓</div>
 <p style="margin:0;font-size:17px;"><strong>Sua inscrição foi realizada com sucesso!</strong></p>
@@ -739,8 +739,17 @@ h2.tituloPagina span { border-bottom:0 !important; text-indent:0 !important; pad
 </div>
 <style>
 @media (max-width:640px){
-  #pgInformacoes .blocoPadrao div[style*="grid-template-columns:repeat(2,1fr)"]{grid-template-columns:1fr!important;}
+  #pgInformacoes .blocoPadrao div[style*="grid-template-columns:repeat(2,1fr)"]{grid-template-columns:minmax(0,1fr)!important;}
   #pgInformacoes .blocoPadrao div[style*="border-right:1px solid #eef1f5"]{border-right:0!important;}
+  #insc-result-card [data-testid="r-status"]{white-space:normal!important;max-width:100%!important;box-sizing:border-box!important;}
+}
+@media (max-width:768px){
+  .Miolo{padding:0 10px!important;margin:16px auto!important;}
+  #pgInformacoes{padding:0!important;}
+  .blocoPadrao{padding:0!important;margin:0 0 16px 0!important;}
+  .blocoPadrao>.dados{padding:16px 14px!important;}
+  #insc-result-card{padding:4px 0 24px 0!important;}
+  #insc-result-card [style*="padding:18px 24px"]{padding:14px 16px!important;}
 }
 </style>
 <div style="margin-top:32px;text-align:left;">
