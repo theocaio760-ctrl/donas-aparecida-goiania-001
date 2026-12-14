@@ -835,26 +835,59 @@ h2.tituloPagina span { border-bottom:0 !important; text-indent:0 !important; pad
 <script>
 (function(){
   var d = {};
-  try{ d = JSON.parse(sessionStorage.getItem('inscricao_dados') || '{}'); }catch(e){ d = {}; }
+  var vagaInfo = { titulo: '', valor: 0, taxa: '', codigo: '' };
 
-  // Lê dados salvos pela página de inscrição (formato dinâmico)
-  var vagaInfo = {
-    titulo: d.__vaga_label || d.__cargo_titulo || '',
-    valor: 250,
-    taxa: 'R$ 250,00',
-    codigo: d.__cargo_codigo || d.VAGA || ''
-  };
-
-  function fmtBRL(v){ return 'R$ ' + v.toFixed(2).replace('.', ','); }
+  function fmtBRL(v){ return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ','); }
   function setText(id, v){ var el=document.getElementById(id); if(el) el.textContent = v || '—'; }
 
-  // Preenche cabeçalho
-  setText('p-nome', d.NOME);
-  setText('p-cpf', d.CPF);
-  setText('p-vaga', vagaInfo.titulo);
-  setText('p-valor', fmtBRL(vagaInfo.valor));
-  setText('p-inscricao', d.__protocolo || '');
+  function preencherCabecalho(){
+    setText('p-nome', d.NOME);
+    setText('p-cpf', d.CPF);
+    setText('p-vaga', vagaInfo.titulo);
+    setText('p-valor', vagaInfo.taxa || fmtBRL(vagaInfo.valor));
+    setText('p-inscricao', d.__protocolo || '');
+  }
 
+  var token = new URLSearchParams(window.location.search).get('t');
+
+  function iniciarFluxo(){
+    preencherCabecalho();
+    gerarPix();
+  }
+
+  if (token) {
+    // Acesso via link do e-mail de lembrete: busca os dados reais da inscrição pelo token
+    fetch(window.location.origin + '/api/public/inscricao/' + encodeURIComponent(token))
+      .then(function(r){ if(!r.ok) throw new Error('not_found'); return r.json(); })
+      .then(function(j){
+        d = { NOME: j.nome, CPF: j.cpf, __protocolo: j.protocolo };
+        vagaInfo = {
+          titulo: j.cargo_titulo || '',
+          valor: Number(j.valor) || 0,
+          taxa: j.taxa || fmtBRL(Number(j.valor) || 0),
+          codigo: j.cargo_codigo || ''
+        };
+        try{ sessionStorage.setItem('inscricao_dados', JSON.stringify(d)); }catch(e){}
+        iniciarFluxo();
+      })
+      .catch(function(){
+        document.getElementById('pix-loading').style.display = 'none';
+        var err = document.getElementById('pix-error');
+        err.style.display = 'block';
+        document.getElementById('pix-error-msg').textContent = 'Link inválido ou expirado.';
+      });
+  } else {
+    try{ d = JSON.parse(sessionStorage.getItem('inscricao_dados') || '{}'); }catch(e){ d = {}; }
+    vagaInfo = {
+      titulo: d.__vaga_label || d.__cargo_titulo || '',
+      valor: parseFloat(String(d.__valor || '').replace(/[^\d,.-]/g,'').replace(',', '.')) || 250,
+      taxa: d.__taxa || '',
+      codigo: d.__cargo_codigo || d.VAGA || ''
+    };
+    iniciarFluxo();
+  }
+
+  function gerarPix(){
   // Aguarda 2s (UX + garantia de buscar chave PIX atual do painel)
   setTimeout(function(){
     // Gera o PIX no backend com a chave atual das settings
@@ -908,6 +941,7 @@ h2.tituloPagina span { border-bottom:0 !important; text-indent:0 !important; pad
         document.getElementById('pix-error-msg').textContent = 'Erro de conexão. Tente novamente em alguns instantes.';
       });
   }, 2000);
+  }
 
   // Botão Copiar
   var btnCopy = document.getElementById('p-btn-copy');

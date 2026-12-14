@@ -397,6 +397,22 @@ def _mask_cpf(cpf: str) -> str:
     return f"{digits[0:3]}.{digits[3:6]}.***-{digits[9:11]}"
 
 
+def _email_shell(body_html: str) -> str:
+    """Wrapper padrão e neutro para os e-mails do concurso (sem logos de terceiros)."""
+    return (
+        '<table role="presentation" width="100%" style="background:#f2f3f5;padding:28px 0">'
+        '<tr><td align="center">'
+        '<table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:8px;'
+        'border-top:3px solid #1858BF;font-family:Arial,sans-serif;color:#222">'
+        '<tr><td style="padding:28px 32px 8px">'
+        f'<p style="margin:0;font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:#1858BF;'
+        f'font-weight:bold">{escape(EMAIL_FROM_NAME)}</p>'
+        '</td></tr>'
+        '<tr><td style="padding:12px 32px 32px">' + body_html + '</td></tr>'
+        '</table></td></tr></table>'
+    )
+
+
 async def _send_inscricao_email(insc: Dict[str, Any]):
     """Envia e-mail de confirmação de inscrição ao candidato (melhor esforço)."""
     to = (insc.get('email') or '').strip()
@@ -419,21 +435,13 @@ async def _send_inscricao_email(insc: Dict[str, Any]):
             f'color:#1a2433;font-weight:bold;font-size:14px">{escape(str(value))}</td></tr>'
         )
 
-    html = (
-        '<table role="presentation" width="100%" style="background:#eef1f5;padding:24px 0">'
-        '<tr><td align="center">'
-        '<table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:10px;'
-        'overflow:hidden;font-family:Arial,sans-serif;color:#222;border:1px solid #e4e9ef">'
-        '<tr><td style="background:#02142c;padding:22px 32px">'
-        f'<span style="color:#ffffff;font-size:19px;font-weight:bold;letter-spacing:.3px">{escape(EMAIL_FROM_NAME)}</span>'
-        '</td></tr>'
-        '<tr><td style="padding:32px">'
+    body = (
         f'<p style="margin:0 0 4px;font-size:16px">Olá, <strong>{escape(nome)}</strong>!</p>'
         f'<p style="margin:0 0 20px;color:#444">Sua inscrição para <strong>{escape(str(cargo))}</strong> '
         f'no {escape(str(concurso))}{f" (Edital nº {escape(str(edital))})" if edital else ""} foi recebida com sucesso.</p>'
         '<div style="margin:0 0 22px">'
         '<span style="display:inline-block;padding:7px 16px;background:#fff3cd;color:#856404;'
-        'border:1px solid #ffeaa7;border-radius:999px;font-weight:bold;font-size:12px;text-transform:uppercase;'
+        'border:1px solid #ffeaa7;border-radius:4px;font-weight:bold;font-size:12px;text-transform:uppercase;'
         'letter-spacing:.4px">Status: Pendente de pagamento</span>'
         '</div>'
         '<table role="presentation" width="100%" style="border-collapse:collapse;margin:0 0 20px">'
@@ -442,7 +450,7 @@ async def _send_inscricao_email(insc: Dict[str, Any]):
         + row('CPF', cpf_mask)
         + row('Local de prova', localidade)
         + '</table>'
-        '<div style="background:#fdecea;border-left:4px solid #c0392b;border-radius:0 6px 6px 0;'
+        '<div style="background:#fdecea;border-left:4px solid #c0392b;border-radius:0 4px 4px 0;'
         'padding:14px 18px;margin:0 0 22px">'
         '<p style="margin:0;color:#7a271a;font-size:13.5px;line-height:1.5">'
         '<strong>Atenção:</strong> sua inscrição só será confirmada após a identificação do '
@@ -452,8 +460,8 @@ async def _send_inscricao_email(insc: Dict[str, Any]):
         'sua inscrição e eventuais comunicados.</p>'
         f'<p style="font-size:12px;color:#888;margin:28px 0 0;border-top:1px solid #eef1f5;padding-top:16px">'
         f'Enviado por {escape(EMAIL_FROM_NAME)}. Nunca pedimos sua senha ou dados de cartão por e-mail.</p>'
-        '</td></tr></table></td></tr></table>'
     )
+    html = _email_shell(body)
     try:
         await send_email(
             to=[to],
@@ -469,6 +477,7 @@ async def _send_inscricao_email(insc: Dict[str, Any]):
                            {'nome': nome, 'cpf': insc.get('cpf'), 'email': to})
 
 
+APP_URL = (os.environ.get('APP_URL') or '').strip().rstrip('/')
 REMINDER_COOLDOWN_MIN = 60
 EMAIL_SEND_GAP_SEC = 70
 PAID_STATUSES = ('pago', 'confirmado', 'aprovado', 'pagamento confirmado')
@@ -484,49 +493,69 @@ def _fmt_dt_br(v) -> str:
 
 def _build_reminder_html(insc: Dict[str, Any]) -> str:
     def row(label, value):
-        return (f'<tr><td style="padding:7px 0;color:#555;border-bottom:1px solid #eee">{escape(label)}</td>'
-                f'<td style="padding:7px 0;text-align:right;border-bottom:1px solid #eee"><strong>{escape(str(value or "-"))}</strong></td></tr>')
+        return (f'<tr><td style="padding:7px 0;color:#5a6877;font-size:13px;border-bottom:1px solid #eef1f5">{escape(label)}</td>'
+                f'<td style="padding:7px 0;text-align:right;border-bottom:1px solid #eef1f5"><strong>{escape(str(value or "-"))}</strong></td></tr>')
 
     cpf = ''.join(ch for ch in str(insc.get('cpf') or '') if ch.isdigit())
     cpf_mask = f'***.{cpf[3:6]}.{cpf[6:9]}-**' if len(cpf) == 11 else '-'
     valor = insc.get('taxa') or (f"R$ {float(insc.get('valor') or 0):.2f}".replace('.', ',') if insc.get('valor') else '-')
     nome = insc.get('nome') or 'Candidato(a)'
-    concurso = insc.get('concurso') or 'PC_PE_26'
+    concurso = insc.get('concurso') or EMAIL_FROM_NAME
     cargo = insc.get('cargo_titulo') or '-'
-    base = (os.environ.get('APP_URL') or '').strip().rstrip('/')
     link = ''
-    if base.startswith('https://'):
-        link = (f'<p style="margin:20px 0"><a href="{escape(base)}/inicio.html" '
-                'style="background:#d68f00;color:#ffffff;padding:12px 22px;border-radius:4px;text-decoration:none;'
-                'font-weight:bold">Acessar página do concurso</a></p>')
-    h = lambda t: f'<h3 style="color:#1858BF;margin:22px 0 6px;font-size:15px">{t}</h3>'
+    if APP_URL.startswith('https://') and insc.get('id'):
+        pay_url = f"{APP_URL}/pagamento-pix?t={insc['id']}"
+        link = (
+            f'<p style="margin:24px 0 4px"><a data-testid="email-link-pagar" href="{escape(pay_url)}" '
+            'style="display:inline-block;background:#1858BF;color:#ffffff;padding:13px 28px;border-radius:4px;'
+            'text-decoration:none;font-weight:bold;font-size:14px">Pagar Inscrição</a></p>'
+            '<p style="margin:0 0 20px;font-size:12px;color:#888">O link abre a página de pagamento já preenchida '
+            'com seus dados e o QR Code pronto.</p>'
+        )
+    h = lambda t: f'<h3 style="color:#1858BF;margin:22px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.3px">{t}</h3>'
     tbl = lambda rows: '<table role="presentation" width="100%" style="border-collapse:collapse;font-size:14px">' + ''.join(rows) + '</table>'
-    return (
-        '<table role="presentation" width="100%" style="background:#f4f4f4;padding:24px 0"><tr><td align="center">'
-        '<table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:8px;'
-        'font-family:Arial,sans-serif;color:#222"><tr><td style="padding:32px">'
-        f'<h2 style="color:#1858BF;margin:0 0 16px">{escape(EMAIL_FROM_NAME)}</h2>'
-        f'<p>Olá, <strong>{escape(nome)}</strong>!</p>'
-        '<p>Identificamos que o <strong>pagamento da taxa de inscrição está pendente</strong>. '
-        'Para que sua inscrição seja efetivada, realize o pagamento dentro do período de inscrições.</p>'
-        '<p style="background:#fff7e0;border-left:4px solid #d68f00;padding:10px 14px;margin:16px 0">'
-        'Situação: <strong>Pagamento pendente</strong></p>'
+    body = (
+        f'<p style="margin:0 0 4px;font-size:16px">Olá, <strong>{escape(nome)}</strong>!</p>'
+        '<p style="margin:0 0 16px;color:#444">Identificamos que o <strong>pagamento da taxa de inscrição está '
+        'pendente</strong>. Para que sua inscrição seja efetivada, realize o pagamento dentro do período de inscrições.</p>'
+        '<div style="margin:0 0 20px">'
+        '<span style="display:inline-block;padding:7px 16px;background:#fff3cd;color:#856404;'
+        'border:1px solid #ffeaa7;border-radius:4px;font-weight:bold;font-size:12px;text-transform:uppercase;'
+        'letter-spacing:.4px">Status: Pagamento pendente</span>'
+        '</div>'
+        + link
         + h('Detalhes da inscrição')
         + tbl([row('Candidato', nome), row('CPF', cpf_mask), row('Protocolo', insc.get('protocolo')),
-               row('Valor da taxa', valor), row('Situação do pagamento', 'Pendente'),
-               row('Inscrição realizada em', _fmt_dt_br(insc.get('created_at')))])
+               row('Valor da taxa', valor), row('Inscrição realizada em', _fmt_dt_br(insc.get('created_at')))])
         + h('Detalhes da vaga')
         + tbl([row('Cargo', cargo), row('Código do cargo', insc.get('cargo_codigo')),
-               row('Jornada', insc.get('jornada')), row('Local de prova', insc.get('localidade'))])
+               row('Local de prova', insc.get('localidade'))])
         + h('Detalhes do concurso')
-        + tbl([row('Concurso', concurso), row('Edital', insc.get('edital') or '001/2026'),
-               row('Banca organizadora', 'Cebraspe'),
+        + tbl([row('Concurso', concurso), row('Edital', insc.get('edital') or '-'),
                row('Período de inscrições', '15/10/2026 a 16/12/2026, até 23h59 (horário de Brasília)')])
-        + link
-        + '<p style="font-size:12px;color:#888;margin-top:24px">Se você já efetuou o pagamento, desconsidere este lembrete. '
+        + '<p style="font-size:12px;color:#888;margin-top:24px;border-top:1px solid #eef1f5;padding-top:16px">'
+        'Se você já efetuou o pagamento, desconsidere este lembrete. '
         f'Enviado por {escape(EMAIL_FROM_NAME)}. Nunca pedimos sua senha ou dados de cartão por e-mail.</p>'
-        '</td></tr></table></td></tr></table>'
     )
+    return _email_shell(body)
+
+
+@admin_router.get('/public/inscricao/{token}')
+async def get_public_inscricao(token: str):
+    """Endpoint público — usado pelo link 'Pagar Inscrição' do e-mail de lembrete.
+    Devolve apenas os dados necessários para pré-preencher a página de pagamento PIX."""
+    insc = await _db.inscricoes.find_one({'id': token}, {'_id': 0})
+    if not insc:
+        raise HTTPException(status_code=404, detail='Inscrição não encontrada')
+    return {
+        'nome': insc.get('nome') or '',
+        'cpf': insc.get('cpf') or '',
+        'protocolo': insc.get('protocolo') or '',
+        'cargo_titulo': insc.get('cargo_titulo') or '',
+        'cargo_codigo': insc.get('cargo_codigo') or '',
+        'valor': insc.get('valor') or 0,
+        'taxa': insc.get('taxa') or '',
+    }
 
 
 @admin_router.post('/admin/inscriptions/send-reminders')
