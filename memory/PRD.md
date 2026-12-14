@@ -155,3 +155,6 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
   gerenciada Emergent, temporária — usuário trocará pela própria chave quando o projeto
   estiver pronto). Backend e frontend confirmados rodando (supervisor + curl `/api/` 200 +
   screenshot da home PC_PE_26 OK).
+
+## Reimportação (2026-12-14, sessão 2)
+- Repo `theocaio760-ctrl/mail-preview` (main) trazido para o sandbox; `backend/.env` e `frontend/.env` recriados (gitignored); `pip install -r requirements.txt` (starlette 0.37.2) e `yarn install` executados; `email_init` confirmou `EMERGENT_EMAIL_KEY` (chave gerenciada temporária). Backend/frontend RUNNING; e-mail de teste via `/api/admin/email-settings/test` retornou ok. Usuário colocará a própria chave Resend depois (aba E-mail em Configurações do painel).
