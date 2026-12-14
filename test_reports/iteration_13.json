@@ -1,0 +1,43 @@
+{
+  "summary": "Tested the candidate ID-document upload fix end-to-end (inscricao.html submit -> track/documents -> admin Documentos). Reproduced the bug with real large (11MB) JPEG photos and found the fix DID NOT work as-is: a CSP restriction blocked the client-side downscale path, causing full-size images to be sent and rejected by MongoDB (500). Applied two small fixes (CSP blob:, zip PDF extension) and verified the full flow works: images downscaled to ~1.48MB valid JPEGs, saved to cadastros, visible in admin panel, PDF front served as application/pdf, zip names frente.pdf/verso.jpg. 7/7 backend tests pass.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/track/documents", "issue": "Returned 500 (pymongo DocumentTooLarge) when the inscricao.html downscale path failed and full-size ~15MB base64 images were posted. Root cause was frontend CSP (see frontend issue), not the endpoint itself. After CSP fix the endpoint stores ~1.48MB JPEGs fine.", "priority": "CRITICAL"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/admin/documentos/download-zip", "issue": "Did not detect PDF mimetype (only png/jpg), so a PDF front was named frente.jpg instead of frente.pdf. FIXED by adding 'pdf' ext detection."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Document upload on /inscricao.html", "issue": "CRITICAL - CSP meta tag had img-src 'self' data: https: (no blob:). The downscale code uses URL.createObjectURL(file) -> img.src (a blob: URL), which CSP blocked -> img.onerror -> fallback readRaw() sent the FULL-SIZE image -> /api/track/documents 500 (DocumentTooLarge) -> doc_frente/doc_verso NEVER saved, reproducing the exact original bug with real phone photos. FIXED by adding 'blob:' to img-src. After fix: downscaled to <=1800px JPEG ~1.48MB, saved correctly, navigation waits for upload (1.16s).", "affected_selectors": ["#DOC_FRENTE", "#DOC_VERSO", "[data-testid=btn-continuar-inscricao]"]}
+    ],
+    "design_issues": [
+      {"screen": "/donaspainel login", "issues": ["Login background image is a Teenage Mutant Ninja Turtle (Donatello) - irrelevant/unprofessional for a police-exam (PC-PE) admin panel"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_documentos_flow.py", "/app/test_reports/pytest/documentos_results.xml"],
+  "action_items": [
+    "Review/approve the CSP fix (added 'blob:' to img-src in /app/frontend/public/inscricao.html) - WITHOUT it the whole document-upload feature is broken for real camera photos. Consider applying same CSP allowance to dados-inscricao.html if it also downscales.",
+    "Review/approve the zip PDF extension fix in admin_routes.py download-zip.",
+    "Consider replacing the Ninja Turtle login background image with a relevant/professional asset."
+  ],
+  "critical_code_review_comments": [
+    "The client-side downscale (URL.createObjectURL + Image) is fundamentally incompatible with the page's own CSP unless blob: is allowed in img-src. Alternative robust approaches: createImageBitmap(file) (no blob URL / no CSP issue) or FileReader.readAsDataURL then set img.src to the data: URL.",
+    "DocsIn.doc_tipo defaults to 'RG', so any /api/track/documents call with only a cpf upserts a cadastro with doc_tipo=RG. Harmless now but can create stub records; consider requiring at least one doc field.",
+    "track/documents has no payload size guard; a full-size base64 image can exceed MongoDB's 16MB BSON limit and 500s. Consider a server-side size cap + 413 response instead of an unhandled 500."
+  ],
+  "updated_files": [
+    "/app/frontend/public/inscricao.html (CSP img-src blob:)",
+    "/app/backend/admin_routes.py (zip PDF extension detection)",
+    "/app/backend/tests/test_documentos_flow.py (new regression test)"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100% (after CSP fix)"},
+  "test_credentials": "Admin: donas / Seinao10@@",
+  "seed_data_creation": "None persisted. Created & removed cpf 52998224725 (TESTE DOCUMENTO) and a stray 11111111111; protected record 00398092265 left untouched.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "The document upload fix only works after adding 'blob:' to the CSP img-src in inscricao.html. Backend test at /app/backend/tests/test_documentos_flow.py (needs REACT_APP_BACKEND_URL, ADMIN_USERNAME, ADMIN_PASSWORD env vars) covers track/documents, listar_documentos, get frente image, download-zip (jpg + pdf). Did NOT finalize an inscricao (avoided triggering reminder/confirmation emails to delivered@resend.dev per rate-limit note). The regression 'submit without files' was validated by code (docsUpload returns early, dados-inscricao.html skips the POST) but not run end-to-end to avoid email sends.",
+  "rca of the issue": "Original bug: /inscricao.html posted documents then navigated after 1s, aborting the large request. The applied fix added client-side downscale + wait-for-upload. HOWEVER the downscale uses URL.createObjectURL()->img.src (blob: URL), and the page's CSP (img-src 'self' data: https:) blocks blob:, so img.onerror fired and the code fell back to sending the ORIGINAL full-size image (~15MB base64). MongoDB rejected it (DocumentTooLarge, 16MB BSON limit) -> 500 -> doc_frente/doc_verso never saved -> admin still shows nothing. Mitigation applied: add 'blob:' to img-src CSP so the canvas downscale succeeds (verified: 11MB photo -> 1.48MB JPEG saved, admin panel renders front/back, lightbox opens)."
+}

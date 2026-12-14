@@ -2133,6 +2133,8 @@ async def download_documentos_zip(payload: Dict[str, Any], user=Depends(require_
                     header, _, body = data.partition(',')
                     ext = 'jpg'
                     if 'png' in header: ext = 'png'
+                    elif 'pdf' in header: ext = 'pdf'
+                    elif 'pdf' in header: ext = 'pdf'
                     b64_only = body
                 else:
                     ext = 'jpg'

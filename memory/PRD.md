@@ -174,3 +174,7 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 ## Lembrete individual no modal (2026-12-14)
 - Botão "Enviar lembrete" no cabeçalho do modal "Detalhes do candidato" (Inscrições → Exibir), injetado em `donaspainel/admin-extras.js` (`ensureModalReminderButton`). Chama `POST /api/admin/inscriptions/send-reminder {protocolo, cpf}` (404/409 pago/400 sem e-mail; ignora o cooldown de 1h do envio em massa; registra em reminder_logs e evento). Testado (iteration_12) 100%.
 - Pendência visível: no modal, o campo "E-mail" mostra o cargo em vez do e-mail (bug antigo do bundle).
+
+## Fix: documentos do candidato não apareciam (2026-12-14)
+- Causa: em `inscricao.html` o envio dos documentos (base64) era cancelado porque a página navegava após 1s; fotos de celular são grandes. Agora: imagens reduzidas no navegador (máx. 1800px, JPEG), PDF enviado como data URL, e a página aguarda o upload (mín. 1s, máx. 90s, 1 retry) antes de seguir. CSP de `inscricao.html` ganhou `blob:` em img-src (necessário para reduzir a imagem). `dados-inscricao.html` não reenvia documentos vazios. Zip do admin nomeia PDFs como .pdf. Testado (iteration_13) 7/7 com fotos reais de 11 MB.
+- Inscrições feitas ANTES do fix não têm documento salvo (nunca chegou ao servidor): o candidato precisa reenviar.
