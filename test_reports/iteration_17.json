@@ -1,0 +1,41 @@
+{
+  "summary": "Round 2 of the Aparecida de Goiania 2026 (Instituto Verbena/UFG) rebrand verification - focus on MOBILE (390x844), emails, Telegram, admin panel and old-concurso residue scan. Backend: 6/6 pytest passed (email-settings branding, test email 202, telegram invalid-token handled as 400 not 500, pix-config no residue, single reminder, admin settings no old telegram_titulo). Frontend MOBILE: all 8 candidate pages + admin panel verified - zero horizontal overflow (scrollWidth=390 everywhere), Verbena blue header with 'Portal do(a) candidato(a)' button on every page, correct Aparecida/Edital 01/2026 branding, and NO old-concurso text visible anywhere. Emails confirmed sending (202 Accepted in logs) to delivered@resend.dev for confirmation + reminder + test. All test data (CPF 52998224725 inscricoes/cadastros) deleted and verified 0 remaining.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "events/registrations collections", "issue": "Append-only activity-log entries from test flows (TEST_Candidato events) persist in the 'events' collection and show in the dashboard 'Atividade em tempo real' feed; there is no per-entry delete (only POST /api/admin/reset-kpis which wipes ALL KPIs). Harmless - does NOT affect 'Total de Inscricoes' (shows 0). Did NOT run reset-kpis to avoid wiping the user's real KPI data."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile header (390px) on all candidate pages", "issues": ["Header is a plain navy bar with only the 'Portal do(a) candidato(a)' button; the Instituto Verbena/UFG logo is not shown on mobile (same observation as iteration_16). Confirm if logo should render on mobile."]},
+      {"screen": "Admin login /donaspainel (desktop + mobile)", "issues": ["Login screen uses a Teenage Mutant Ninja Turtle (Donatello) background image, unrelated to the concurso. Branding text is correct ('Concurso Aparecida de Goiania 2026 - EDITAL 01/2026'). Flagged again for awareness; likely intentional for the hidden panel."]},
+      {"screen": "dados-inscricao.html internal CSS", "issues": ["Internal (non-visible) CSS id/class/marker names still reference the old template: '#cebraspe-topbar', 'data-cebraspe-marker', '.barra-fgv', '.fgv-footer'. These are NOT visible to users (used only to hide/replace the old native layout) but are dead legacy naming worth cleaning for maintainability."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_aparecida_rebrand.py", "/app/test_reports/pytest/pytest_aparecida_rebrand.xml"],
+  "action_items": [
+    "No functional blockers found. Optional: confirm whether Verbena/UFG logo should appear in the mobile header (currently only the blue bar + Portal button).",
+    "Optional cleanup: rename leftover internal CSS selectors (#cebraspe-topbar, .barra-fgv, .fgv-footer, data-cebraspe-marker) in dados-inscricao.html - cosmetic/maintainability only, not user-visible.",
+    "Note: PIX key is intentionally empty (admin configures it); POST /api/pix/generate will 400 until a key is set. This is by-design per the review, not re-flagged as a bug."
+  ],
+  "critical_code_review_comments": [
+    "Backend branding fully correct: emailer.EMAIL_FROM_NAME='Concurso Aparecida de Goianha 2026', email templates use color #211D70, telegram title default 'NOVA INSCRICAO - APARECIDA DE GOIANIA 26', reminder 'Pagar Inscricao' link uses APP_URL from .env (no old domain).",
+    "No old-concurso strings (Pernambuco/PC_PE/Cebraspe/FGV/Campo Alegre/R$250/R$350) exist in any production backend .py file; matches appear ONLY in test files (test_email_payment_link.py uses 'Concurso PC PE 2026' as test fixture data and 'cebraspe' assertions - harmless test data).",
+    "Telegram test endpoint correctly handles invalid token: Telegram API returns 401 but the endpoint returns a clean 400 ('Falha ao enviar...'), never 500.",
+    "seed_pix_config() exists but is intentionally commented out in server.py:107, so the settings doc keeps pix_key empty - consistent with the review's 'PIX nao configurada de proposito'.",
+    "admin_routes.py is 2168 lines (single file) - still recommend splitting into modules (tracking, admin CRUD, pix, email, telegram).",
+    "DB_NAME is still 'pc_pe_26' (legacy name) - functionally fine but misleading."
+  ],
+  "updated_files": ["/app/backend/tests/test_aparecida_rebrand.py"],
+  "success_rate": {"backend": "100% (6/6)", "frontend": "100% (8 candidate pages + admin panel on desktop & mobile all pass)"},
+  "test_credentials": "Admin /donaspainel: donas / Seinao10@@ (verified). Test CPF: 529.982.247-25. Test email: delivered@resend.dev only.",
+  "seed_data_creation": "None. Created 1 finalized test inscription (CPF 52998224725, TEST_Candidato Rebrand, AGENTE EDUCATIVO R$130) via POST /api/track/registration for the single-reminder test; deleted inscricoes + cadastros by CPF afterwards (verified 0 remaining). Append-only event-log rows remain in 'events' (no per-entry delete; reset-kpis intentionally NOT run).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Rebrand is complete and verified on MOBILE + emails + Telegram + admin panel + residue scan. No functional bugs. Only open items are cosmetic: (1) mobile header shows no logo, (2) TMNT Donatello admin-login background, (3) dead legacy CSS selector names in dados-inscricao.html. PIX key empty is by-design. To re-run backend tests: export REACT_APP_BACKEND_URL from frontend/.env then pytest tests/test_aparecida_rebrand.py. Use wait_until='domcontentloaded' for Playwright (VLibras widget breaks networkidle). The admin 'Entrar' button must be clicked via get_by_role('button', name='Entrar') - a plain 'button' selector hits the password eye-toggle first.",
+  "rca of the issue": "No defects this round. Confirmed the iter16 PIX 'blocker' is intentional: server.py line 107 '# await seed_pix_config()' is commented out so settings.pix_key stays empty; the review explicitly states the admin configures PIX. All email sends returned 202 Accepted in /var/log/supervisor/backend.*.log; telegram test with an invalid bot token produced Telegram 401 -> endpoint 400 (handled)."
+}
