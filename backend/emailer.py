@@ -8,7 +8,7 @@ from email_guard import _assert_safe_email
 
 logger = logging.getLogger(__name__)
 EMAIL_BASE = (os.environ.get("INTEGRATION_PROXY_URL") or "").strip() or "https://integrations.emergentagent.com"
-EMAIL_FROM_NAME = "Concurso PC PE 2026"
+EMAIL_FROM_NAME = "Concurso Aparecida de Goiânia 2026"
 EMAIL_REPLY_TO = None
 BILLING_CODES = ("insufficient_credits", "integration_disabled", "daily_limit_reached")
 

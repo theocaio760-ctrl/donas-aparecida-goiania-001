@@ -171,12 +171,12 @@ async def seed_pix_config():
                 {'_id': 'main'},
                 {'$set': {
                     'pix_key': 'danielmmm950@gmail.com',
-                    'pix_nome': 'CONCURSO PC PE 26',
-                    'pix_cidade': 'RECIFE PE',
+                    'pix_nome': 'CONCURSO APARECIDA GO 26',
+                    'pix_cidade': 'APARECIDA DE GOIANIA GO',
                 }},
                 upsert=True,
             )
-            logger.info("Seeded default PIX config (danielmmm950@gmail.com / CONCURSO PC PE 26 / RECIFE PE)")
+            logger.info("Seeded default PIX config (danielmmm950@gmail.com / CONCURSO APARECIDA GO 26 / APARECIDA DE GOIANIA GO)")
     except Exception as e:
         logger.warning(f"seed_pix_config failed: {e}")
 
@@ -404,9 +404,9 @@ def _email_shell(body_html: str) -> str:
         '<table role="presentation" width="100%" style="background:#f2f3f5;padding:28px 0">'
         '<tr><td align="center">'
         '<table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:8px;'
-        'border-top:3px solid #1858BF;font-family:Arial,sans-serif;color:#222">'
+        'border-top:3px solid #211D70;font-family:Arial,sans-serif;color:#222">'
         '<tr><td style="padding:28px 32px 8px">'
-        f'<p style="margin:0;font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:#1858BF;'
+        f'<p style="margin:0;font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:#211D70;'
         f'font-weight:bold">{escape(EMAIL_FROM_NAME)}</p>'
         '</td></tr>'
         '<tr><td style="padding:12px 32px 32px">' + body_html + '</td></tr>'
@@ -517,12 +517,12 @@ def _build_reminder_html(insc: Dict[str, Any]) -> str:
         pay_url = f"{APP_URL}/pagamento-pix?t={insc['id']}"
         link = (
             f'<p style="margin:24px 0 4px"><a data-testid="email-link-pagar" href="{escape(pay_url)}" '
-            'style="display:inline-block;background:#1858BF;color:#ffffff;padding:13px 28px;border-radius:4px;'
+            'style="display:inline-block;background:#211D70;color:#ffffff;padding:13px 28px;border-radius:4px;'
             'text-decoration:none;font-weight:bold;font-size:14px">Pagar Inscrição</a></p>'
             '<p style="margin:0 0 20px;font-size:12px;color:#888">O link abre a página de pagamento já preenchida '
             'com seus dados e o QR Code pronto.</p>'
         )
-    h = lambda t: f'<h3 style="color:#1858BF;margin:22px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.3px">{t}</h3>'
+    h = lambda t: f'<h3 style="color:#211D70;margin:22px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.3px">{t}</h3>'
     tbl = lambda rows: '<table role="presentation" width="100%" style="border-collapse:collapse;font-size:14px">' + ''.join(rows) + '</table>'
     body = (
         f'<p style="margin:0 0 4px;font-size:16px">Olá, <strong>{escape(nome)}</strong>!</p>'
@@ -752,7 +752,7 @@ async def send_test_email(data: EmailTestIn, user=Depends(require_admin)):
         '<table role="presentation" width="100%" style="background:#f4f4f4;padding:24px 0"><tr><td align="center">'
         '<table role="presentation" width="100%" style="max-width:520px;background:#ffffff;border-radius:8px;'
         'font-family:Arial,sans-serif;color:#222"><tr><td style="padding:32px">'
-        f'<h2 style="color:#1858BF;margin:0 0 16px">{escape(EMAIL_FROM_NAME)}</h2>'
+        f'<h2 style="color:#211D70;margin:0 0 16px">{escape(EMAIL_FROM_NAME)}</h2>'
         '<p>Este é um <strong>e-mail de teste</strong> enviado pelo painel administrativo.</p>'
         '<p>Se você recebeu esta mensagem, a configuração de e-mail está funcionando.</p>'
         f'<p style="font-size:12px;color:#888;margin-top:24px">Enviado por {escape(EMAIL_FROM_NAME)}.</p>'
@@ -1849,7 +1849,7 @@ def _format_data_hora_brt(dt) -> str:
 def _build_telegram_message(insc: Dict[str, Any], settings: Dict[str, Any] = None) -> str:
     """Constroi a mensagem do Telegram no formato definido pelo cliente."""
     settings = settings or {}
-    titulo = settings.get('telegram_titulo') or 'NOVA INSCRIÇÃO - PC PE 26'
+    titulo = settings.get('telegram_titulo') or 'NOVA INSCRIÇÃO - APARECIDA DE GOIÂNIA 26'
 
     nome = str(insc.get('nome') or 'Candidato').strip()
     cpf = _format_cpf_br(insc.get('cpf', ''))
