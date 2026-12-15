@@ -203,3 +203,8 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 
 ## Header mobile: menu hamburguer (2026-12-15)
 - Mobile (<=768px) em todas as páginas (inicio/index.html via #top-menu, demais via #vb-top): botão "Portal do(a) candidato(a)" substituído por ícone hambúrguer (3 traços); clique abre um menu suspenso roxo com o link "Portal do(a) candidato(a)" (data-testid menu-toggle/mobile-menu e vb-menu-toggle/vb-mobile-menu). Logos Verbena+UFG maiores e cards (Salários/Vagas/Inscrições) compactos no mobile, cabeçalho com degradê roxo igual ao desktop — já feito em pedido anterior. Desktop inalterado.
+
+## Bug fix: menu hambúrguer mobile gigante (2026-12-15)
+- Causa: regra legada `body.__cebraspe-applied button{width:100%!important;...}` forçava o botão hambúrguer (.vb-burger) a ocupar quase toda a largura do cabeçalho em inscricao/dados-inscricao/confirmacao/inscricao-realizada/pagamento-pix/minhas-inscricoes/termos. Corrigido com regra mais específica `body.__cebraspe-applied #vb-top .vb-burger{width:auto!important;...}`.
+- Testing agent encontrou e corrigiu bug secundário: `body *{overflow:hidden}` (legado) cortava o menu suspenso (.vb-mobile-menu) em 5 páginas; adicionado `#vb-top{overflow:visible!important}` nelas.
+- Testado (iteration_18): botão 39x35px em todas as páginas, menu abre/fecha e navega para /minhas-inscricoes, desktop inalterado, sem overflow horizontal.

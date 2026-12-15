@@ -1,0 +1,43 @@
+{
+  "summary": "Frontend-only retest of the mobile header hamburger fix on 9 pages (/, /inicio.html, /inscricao.html, /dados-inscricao.html, /confirmacao.html, /inscricao-realizada.html, /pagamento-pix.html, /minhas-inscricoes.html, /termos.html) at 390x844 and 1400x800. BURGER SIZE FIX CONFIRMED: the burger is 39x35px at x=341 on every page, down from the reported 251x44. On desktop the burger is display:none and the full 'Portal do(a) candidato(a)' button (217x36) shows on the right. No horizontal overflow (scrollWidth 390 on mobile, 1400 on desktop). NEW BUG FOUND AND FIXED BY T1: on 5 of 7 legacy pages (inscricao, dados-inscricao, confirmacao, inscricao-realizada, pagamento-pix) the dropdown got class 'show' and Playwright's is_visible returned true, but the menu could not be seen or clicked. The old rule 'body *{overflow:hidden}' (line 19 of those files) gave #vb-top overflow:hidden, which cut off the absolute-positioned .vb-mobile-menu (top:100%). termos and minhas-inscricoes don't have that rule, so they worked. Fix: added '#vb-top{overflow:visible!important}' after the 'body.__cebraspe-applied #vb-top .vb-burger' rule in those 5 files. Retest: the purple menu shows on all 7 pages (elementFromPoint lands inside the menu), clicking the link goes to /minhas-inscricoes, a second click on the burger closes the menu, and the desktop header is unchanged (84px tall).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "#vb-top mobile dropdown (5 legacy pages)", "issue": "FIXED BY T1: the dropdown was cut off and could not be seen or clicked because of the legacy rule 'body *{overflow:hidden}'. Fixed with '#vb-top{overflow:visible!important}'.", "selector": "[data-testid='vb-mobile-menu']", "priority": "HIGH (resolved)"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "measurements_mobile_390": {
+    "/": "menu-toggle 39x35 @x341, scrollWidth 390, menu opens (rgb(33,29,112)) and closes",
+    "/inicio.html": "39x35, sw 390",
+    "/inscricao.html": "vb-menu-toggle 39x35, sw 390, menu opens/closes, link goes to /minhas-inscricoes",
+    "/dados-inscricao.html": "39x35, sw 390",
+    "/confirmacao.html": "39x35, sw 390",
+    "/inscricao-realizada.html": "39x35, sw 390",
+    "/pagamento-pix.html": "39x35, sw 390, link goes to /minhas-inscricoes",
+    "/minhas-inscricoes.html": "39x35, sw 390",
+    "/termos.html": "39x35, sw 390, menu opens/closes"
+  },
+  "test_report_links": [],
+  "action_items": [
+    "No blocking action needed. The '#vb-top{overflow:visible!important}' fix was added to 5 files. Keep it if the header is rebuilt.",
+    "Optional: the legacy 'body *{overflow:hidden}' and 'body.__cebraspe-applied button{width:100%!important}' rules can break any new component. Consider scoping or removing them."
+  ],
+  "critical_code_review_comments": [
+    "Legacy global rules (body *{overflow:hidden}, body.__cebraspe-applied button{...!important}) leak into new components. Every new absolute or dropdown element on these pages needs an override."
+  ],
+  "updated_files": [
+    "/app/frontend/public/inscricao.html",
+    "/app/frontend/public/dados-inscricao.html",
+    "/app/frontend/public/confirmacao.html",
+    "/app/frontend/public/inscricao-realizada.html",
+    "/app/frontend/public/pagamento-pix.html"
+  ],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "100% after T1 fix (burger size 9/9 pass; menu visibility 2/7 legacy pages before the fix, 7/7 after)"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use wait_until='domcontentloaded' (VLibras blocks networkidle). Header markup: #vb-top/.vb-burger (data-testid vb-menu-toggle, vb-mobile-menu, vb-mobile-portal-link) on the inner pages; #top-menu/.burger (menu-toggle, mobile-menu, mobile-portal-link) on the home page. To check that the menu is really visible, use elementFromPoint, not is_visible, because overflow clipping fools is_visible.",
+  "rca of the issue": "Burger size: 'body.__cebraspe-applied button{width:100%!important...}' is overridden by a more specific #vb-top .vb-burger rule (E1's fix, verified). Dropdown hidden: 'body *{overflow:hidden}' in the legacy screen stylesheet (line 19) gives #vb-top overflow:hidden, which cut off .vb-mobile-menu (position:absolute; top:100%). Fix: #vb-top{overflow:visible!important}."
+}
