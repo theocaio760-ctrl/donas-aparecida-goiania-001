@@ -1,0 +1,41 @@
+{
+  "summary": "First test round for the Aparecida de Goiania / Instituto Verbena rebrand (favicon bug + full concurso flow). Verified favicon fix on all pages, the complete candidate flow end-to-end (/ -> termos -> inscricao -> dados-inscricao -> confirmacao -> inscricao-realizada -> pagamento-pix), admin panel branding/login, and KPI tracking. Backend: 10 passed, 2 skipped. Frontend flow works end-to-end and shows correct Verbena/UFG branding and cargo/valor (130 for Agente Educativo). ONE CRITICAL environment issue: PIX QR generation fails because the PIX key is NOT configured (settings collection empty), so /pagamento-pix cannot generate the code even though the review stated the key is pre-configured.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/pix/generate", "issue": "Returns 400 'Chave PIX nao configurada no painel admin'. The MongoDB settings collection (db pc_pe_26) is EMPTY (no pix_key/pix_nome/pix_cidade). GET /api/pix-config returns {key:'',nome:'',cidade:''}. As a result /pagamento-pix shows 'Nao foi possivel gerar o PIX' and candidates cannot pay. Review stated PIX key is pre-configured, but it is not in this environment.", "priority": "CRITICAL"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/track/registration", "issue": "Writes an append-only entry to the 'registrations' log collection with no per-entry delete endpoint; harmless but accumulates test/log rows (does not affect the 'inscricoes' table used by the panel)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Pagamento PIX", "issue": "pagamento-pix.html calls POST /api/pix/generate which fails (key not configured). Page handles the error gracefully (red message, no crash) but value R$130/150 and QR are never shown.", "affected_selectors": ["pagamento-pix body error"]}
+    ],
+    "design_issues": [
+      {"screen": "Header on mobile (390px) - home and flow pages", "issues": ["Header renders as a plain navy/blue bar showing only the 'Portal do(a) candidato(a)' button; the Instituto Verbena/UFG logo is not visible on mobile (visible and correct on desktop 1400px). Confirm whether logo should appear on mobile."]},
+      {"screen": "Admin login /donaspainel", "issues": ["Login screen uses a Teenage Mutant Ninja Turtle (Donatello) background image, unrelated to the concurso. Likely intentional for the hidden panel, but flagged for awareness. Branding text is correct: 'Concurso Aparecida de Goiania 2026 - Edital 01/2026'."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_verbena_flow.py", "/app/test_reports/pytest/pytest_verbena.xml"],
+  "action_items": [
+    "CONFIGURE PIX KEY: set pix_key (and pix_nome/pix_cidade) in the MongoDB settings doc {_id:'main'} or via the admin panel Chave PIX tab, so POST /api/pix/generate succeeds and /pagamento-pix can show the QR + value. This blocks the payment step.",
+    "Confirm whether the Verbena/UFG logo should be visible in the mobile header (currently only a blue bar + Portal button on <=390px)."
+  ],
+  "critical_code_review_comments": [
+    "Favicon fix is correct: all 10 pages include <link rel='icon' type='image/x-icon' href='/favicon-verbena.ico'>; /favicon.ico and /favicon-verbena.ico are byte-identical IV icons (15406 bytes) and serve 200.",
+    "Inscricao form: address fields (LOGRADOURO/BAIRRO/CIDADE/UF) are populated only by the CEP lookup (/api/cep). When the CEP is not found (e.g. 74000-000 returns erro=true) these required fields are left empty and the user must fill them; this is acceptable UX but worth noting. A valid CEP (74663-520) autofills correctly.",
+    "admin_routes.py is ~2168 lines in a single file; consider splitting (tracking, admin CRUD, pix, email) into modules for maintainability.",
+    "DB_NAME is still 'pc_pe_26' (old concurso name) - functionally fine but a misleading legacy name."
+  ],
+  "updated_files": ["/app/backend/tests/test_verbena_flow.py"],
+  "success_rate": {"backend": "100% (10/10 run; 2 PIX tests skipped - key not configured)", "frontend": "95% (full flow works; only PIX payment blocked by missing key)"},
+  "test_credentials": "Admin /donaspainel: donas / Seinao10@@ (verified working). Test CPF used: 529.982.247-25.",
+  "seed_data_creation": "None. Created 1 test inscription (CPF 52998224725, cargo Agente Educativo, TEST_Candidato Verbena, delivered@resend.dev) via the UI flow and the backend test; both the inscription and cadastro were deleted afterwards (verified 0 remaining). No seed/reset scripts were run.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Full Verbena flow is verified working end-to-end (home->termos->inscricao->dados->confirmacao->realizada). Favicon bug is FIXED. The ONLY blocker is the missing PIX key in the settings collection - once configured, re-test POST /api/pix/generate (tests in test_verbena_flow.py::TestPixGenerate currently skip when key missing) and the /pagamento-pix page to confirm R$130 (Agente Educativo/Auxiliar) and R$150 (PE-I) and QR render. When running UI flow: use a VALID CEP like 74663-520 so address fields autofill (74000-000 is invalid and leaves them empty); the inscricao submit button has id='btn-salvar' but data-testid='btn-continuar-inscricao'; dados-inscricao Cadastrar is data-testid='btn-cadastrar'; use page wait_until='domcontentloaded' (networkidle times out due to the VLibras widget). Always delete test inscriptions/cadastros by CPF after.",
+  "rca of the issue": "PIX generation failure RCA: POST /api/pix/generate (admin_routes.py ~1684) reads settings doc {_id:'main'} and raises HTTP 400 if pix_key is empty. In this preview DB (pc_pe_26) the settings collection is empty, so every PIX request fails. Reproduced via curl (GET /api/pix-config -> empty) and via the UI (/pagamento-pix shows 'Chave PIX nao configurada no painel admin'). Mitigation: configure pix_key/pix_nome/pix_cidade through the admin panel's Chave PIX settings (preferred, so it uses the user's real key) or insert them into settings {_id:'main'}. Not a code defect - the code correctly validates and fails fast."
+}
