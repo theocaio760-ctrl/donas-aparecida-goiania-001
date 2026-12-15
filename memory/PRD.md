@@ -188,3 +188,8 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 
 ## Reimportação (2026-12-15)
 - Repo `theocaio760-ctrl/donas-pc-pernambuco-001` (main) no sandbox; `backend/.env` (DB_NAME=pc_pe_26, admin donas/Seinao10@@, JWT_SECRET, APP_URL) e `frontend/.env` recriados; pip (starlette 0.37.2) e yarn instalados; `email_init` → `EMERGENT_EMAIL_KEY` configurada. E-mail de teste via `/api/admin/email-settings/test` ok. Backend/frontend RUNNING. Lembrete automático roda no próprio backend (`auto_reminder_loop`), ativável na aba E-mail do painel.
+
+## Nova página inicial: Concurso Prefeitura de Aparecida de Goiânia – Educação (Instituto Verbena/UFG) (2026-12-15)
+- `frontend/public/inicio.html` reescrita do zero a partir do HTML enviado (SingleFile): barra gov.br, cabeçalho Verbena/UFG com botão "Portal do(a) candidato(a)" (→ /minhas-inscricoes), título, 3 boxes (Salários até R$ 4.508,28 / Vagas médio-técnico e superior / Inscrições 09/11/2026 a 15/12/2026 + botão "Fazer inscrição" → /termos.html), listas EDITAL e COMUNICADOS (links reais dos PDFs), rodapé. Imagens extraídas para `frontend/public/verbena/`. Backup da home anterior: `inicio.html.pcpe.bak`.
+- Rastreamento de acesso mantido: script `__ceb_tracker` faz POST `/api/track/access` (visitor_id em localStorage) → aparece no painel `/donaspainel` (testado: acessos=3 em /api/admin/dashboard/kpis). Loader de 1s no clique de inscrição mantido.
+- Pendente: demais páginas do fluxo (termos, inscrição, dados, PIX) e e-mails ainda com marca PC PE 26.
