@@ -185,3 +185,6 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 ## Modal "Detalhes do candidato": e-mail correto + todos os dados digitados (2026-12-14)
 - Bug: `enrichInscriptionRows` (admin-extras.js) trocava qualquer e-mail pelo cargo — inclusive dentro do modal. Agora ignora `[data-testid="view-modal"]`.
 - Nova seção "Dados informados pelo candidato" no modal (`ensureFormDataSection`), alimentada por `GET /api/admin/inscriptions/form-data?cpf=` (cadastros.form_data sem os base64 dos documentos), com rótulos amigáveis, Sim/Não e sexo traduzido. Testado (iteration_15) 100%.
+
+## Reimportação (2026-12-15)
+- Repo `theocaio760-ctrl/donas-pc-pernambuco-001` (main) no sandbox; `backend/.env` (DB_NAME=pc_pe_26, admin donas/Seinao10@@, JWT_SECRET, APP_URL) e `frontend/.env` recriados; pip (starlette 0.37.2) e yarn instalados; `email_init` → `EMERGENT_EMAIL_KEY` configurada. E-mail de teste via `/api/admin/email-settings/test` ok. Backend/frontend RUNNING. Lembrete automático roda no próprio backend (`auto_reminder_loop`), ativável na aba E-mail do painel.
