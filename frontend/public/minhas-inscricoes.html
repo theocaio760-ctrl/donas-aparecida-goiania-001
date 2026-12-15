@@ -34,7 +34,10 @@ h1{font-size:30px;margin:0 0 6px;color:#0a1a2f}
 #vb-top .vb-portal{color:#fff;font-size:15px;border:2px solid #fff;border-radius:8px;padding:6px 12px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;line-height:20px}
 #vb-top .vb-portal:hover{color:#29a15c;background:#ffffff7d;font-weight:500}
 #vb-top .vb-portal svg{width:15px;height:15px;fill:currentColor}
-@media (max-width:768px){#vb-top{position:relative;background:linear-gradient(to right,#fff 0,#fff 46%,#a62990 47%,#211d70 100%);box-shadow:0 3px 4.7px .3px rgba(0,0,0,.24)}#vb-top .vb-logo{display:block}#vb-top .vb-logo img{height:46px;margin:6px 0}#vb-top .vb-inner{padding:0 10px;min-height:58px;gap:8px}#vb-top .vb-portal{font-size:12px;line-height:15px;padding:5px 8px;border-width:1.5px;border-radius:7px;gap:5px;text-align:left}#vb-top .vb-portal svg{width:13px;height:13px;flex:none}}
+#vb-top .vb-burger{display:none;background:none;border:1.5px solid #fff;border-radius:7px;color:#fff;cursor:pointer;padding:7px 9px;line-height:0}
+#vb-top .vb-burger svg{width:19px;height:19px}
+#vb-top .vb-mobile-menu{display:none}
+@media (max-width:768px){#vb-top{position:relative;background:linear-gradient(to right,#fff 0,#fff 46%,#a62990 47%,#211d70 100%);box-shadow:0 3px 4.7px .3px rgba(0,0,0,.24)}#vb-top .vb-logo{display:block}#vb-top .vb-logo img{height:46px;margin:6px 0}#vb-top .vb-inner{padding:0 10px;min-height:58px;gap:8px}#vb-top .vb-portal{display:none}#vb-top .vb-burger{display:inline-flex}#vb-top .vb-mobile-menu{display:none;position:absolute;top:100%;left:0;right:0;background:#211d70;padding:10px 14px;box-shadow:0 6px 10px rgba(0,0,0,.25);z-index:5}#vb-top .vb-mobile-menu.show{display:block}#vb-top .vb-mobile-menu a{display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-size:15px;padding:10px 4px;text-decoration:none;border:1.5px solid #fff;border-radius:8px}#vb-top .vb-mobile-menu a svg{width:15px;height:15px;fill:currentColor}}
 #vb-footer{background:#fff;font-family:"Roboto",Arial,sans-serif;clear:both}
 #vb-footer .vb-cols{text-align:center;color:#211D70;line-height:15px;max-width:1170px;margin:0 auto;padding-top:10px}
 #vb-footer a{color:#211D70}
@@ -51,7 +54,8 @@ body{font-family:"Roboto",Arial,sans-serif!important}
 </style>
 </head>
 <body>
-<header id="vb-top" data-testid="vb-header"><div class="vb-inner"><a class="vb-logo" href="/" data-testid="vb-logo-link"><img src="/verbena/logo-header.png" alt="Instituto Verbena - UFG"></a><a class="vb-portal" href="/minhas-inscricoes" data-testid="vb-portal-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z"/></svg>Portal do(a) candidato(a)</a></div></header>
+<header id="vb-top" data-testid="vb-header"><div class="vb-inner"><a class="vb-logo" href="/" data-testid="vb-logo-link"><img src="/verbena/logo-header.png" alt="Instituto Verbena - UFG"></a><a class="vb-portal" href="/minhas-inscricoes" data-testid="vb-portal-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z"/></svg>Portal do(a) candidato(a)</a><button class="vb-burger" type="button" aria-label="Abrir menu" data-testid="vb-menu-toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><div class="vb-mobile-menu" data-testid="vb-mobile-menu"><a href="/minhas-inscricoes" data-testid="vb-mobile-portal-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z"/></svg>Portal do(a) candidato(a)</a></div></header>
+<script>(function(){var b=document.querySelector('[data-testid="vb-menu-toggle"]'),m=document.querySelector('[data-testid="vb-mobile-menu"]');if(b&&m){b.addEventListener('click',function(){m.classList.toggle('show')});}})();</script>
 
 <main class="wrap">
   <div class="card-main" data-testid="minhas-inscricoes-page">

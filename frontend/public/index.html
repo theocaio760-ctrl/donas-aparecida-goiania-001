@@ -26,12 +26,19 @@ ul{list-style:none;margin:0;padding:0}
 #top-menu .portal:hover{color:#29a15c;background:#ffffff7d;font-weight:500;text-decoration:none}
 #top-menu .portal svg{width:15px;height:15px;fill:#fff}
 #top-menu .portal:hover svg{fill:#29a15c}
+#top-menu .burger{display:none;background:none;border:1.5px solid #fff;border-radius:7px;color:#fff;cursor:pointer;padding:7px 9px;line-height:0}
+#top-menu .burger svg{width:19px;height:19px}
+#top-menu .mobile-menu{display:none}
 @media (max-width:768px){
   #top-menu{position:relative;background:linear-gradient(to right,#fff 0,#fff 46%,#a62990 47%,#211d70 100%);box-shadow:0 3px 4.7px .3px rgba(0,0,0,.24)}
   #top-menu .inner{padding:0 10px;min-height:58px;gap:8px}
   #top-menu .logo img{height:46px;margin:6px 0}
-  #top-menu .portal{font-size:12px;line-height:15px;padding:5px 8px;border-width:1.5px;border-radius:7px;gap:5px;text-align:left}
-  #top-menu .portal svg{width:13px;height:13px;flex:none}
+  #top-menu .portal{display:none}
+  #top-menu .burger{display:inline-flex}
+  #top-menu .mobile-menu{display:none;position:absolute;top:100%;left:0;right:0;background:#211d70;padding:10px 14px;box-shadow:0 6px 10px rgba(0,0,0,.25);z-index:5}
+  #top-menu .mobile-menu.show{display:block}
+  #top-menu .mobile-menu a{display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-size:15px;padding:10px 4px;text-decoration:none;border:1.5px solid #fff;border-radius:8px}
+  #top-menu .mobile-menu a svg{width:15px;height:15px;fill:currentColor}
 }
 
 /* Conteúdo */
@@ -93,8 +100,18 @@ footer{background:#fff}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z"/></svg>
       Portal do(a) candidato(a)
     </a>
+    <button class="burger" type="button" aria-label="Abrir menu" data-testid="menu-toggle">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="mobile-menu" data-testid="mobile-menu">
+    <a href="/minhas-inscricoes" data-testid="mobile-portal-link">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z"/></svg>
+      Portal do(a) candidato(a)
+    </a>
   </div>
 </header>
+<script>(function(){var b=document.querySelector('[data-testid="menu-toggle"]'),m=document.querySelector('[data-testid="mobile-menu"]');if(b&&m){b.addEventListener('click',function(){m.classList.toggle('show')});}})();</script>
 
 <main id="conteudo">
   <div id="sem-banner" data-testid="concurso-title">Concurso Público da Secretaria de Educação da Prefeitura Municipal de Aparecida de Goiânia-GO</div>
