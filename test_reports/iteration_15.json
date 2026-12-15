@@ -1,0 +1,34 @@
+{
+  "summary": "Tested the Inscrições modal 'Detalhes do candidato' bug fixes: (1) E-mail field no longer shows the cargo title, (2) new backend endpoint GET /api/admin/inscriptions/form-data and the new modal section 'Dados informados pelo candidato'. Backend endpoint (auth + data) and full browser flow verified. Also created and verified a second test inscription (Feminino, delivered@resend.dev) then deleted all test data; original 2 real inscriptions remain intact.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/admin/inscriptions/form-data", "issue": "Response still includes internal keys prefixed with '__' (e.g. __cargo_titulo, __protocolo, __valor) and 'doc_tipo'/'DOC_TIPO'. These are correctly filtered/hidden client-side by admin-extras.js (FD_HIDE + '__' filter), so the modal is clean, but the raw API exposes them. Harmless for current single consumer; consider filtering server-side if the endpoint is reused."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_inscription_form_data.py",
+    "/app/test_reports/pytest/form_data_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "admin-extras.js enrichInscriptionRows correctly skips elements inside [data-testid=view-modal] (line 472), so the table-row email->cargo replacement no longer corrupts the modal E-mail field. Verified: row shows 'Cargo 2: Delegado de Polícia' while the modal E-mail shows MARCELOCADIMA05@GMAIL.COM.",
+    "ensureFormDataSection guards against duplicates (checks #modal-form-data and data-fd-loading); verified section appears exactly once after reopen.",
+    "Backend form-data endpoint correctly excludes doc_frente/doc_verso base64 and enforces admin auth (401/403 without/with invalid token)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_inscription_form_data.py (new regression test)"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "Admin: donas / Seinao10@@ (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "Created a temporary second inscription (cpf 52998224725, TEST_MARIA FEMININO, delivered@resend.dev) via /api/track/registration to verify Feminino/email rendering, then deleted all records I created (cadastros, inscricoes, registrations x2, events x3) by cpf+nome. Original 2 inscriptions (DONAS 07370293238, THAYSE 00398092265) confirmed intact afterward. Note: orphan 'TESTE LEMBRETE' events from a prior agent run share this cpf and were intentionally left untouched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Regression test at /app/backend/tests/test_inscription_form_data.py covers the form-data endpoint (auth + DONAS SILVA data). Run with REACT_APP_BACKEND_URL env set. Frontend flow (login donas/Seinao10@@ -> #/inscricoes -> Exibir) all verified working via Playwright. The confirmation email on finalize goes to delivered@resend.dev (Resend safe sink); the manual 'Enviar lembrete' button was NOT clicked.",
+  "rca of the issue": "Original bug: enrichInscriptionRows scanned all div/span/p/td for an email-looking leaf and replaced it with the cargo title; it matched the E-mail value inside the modal too. Fix (line 472: el.closest('[data-testid=view-modal]') return) scopes the replacement to table rows only. Confirmed fixed."
+}

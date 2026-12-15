@@ -181,3 +181,7 @@ Cebraspe —, enviando um HTML de referência da página real do PC PE 26.
 
 ## Fix: PDF na aba Documentos (2026-12-14)
 - `GET /api/admin/documentos` retorna `frente_pdf`/`verso_pdf`; `donaspainel-documentos.html` mostra um bloco vermelho "PDF" (abre em nova aba) em vez de `<img>` quebrada. Fotos seguem com miniatura + modal. Verificado ao vivo (API + screenshot + popup); o relatório do testing_agent (iteration_14) rodou antes de os arquivos estarem salvos.
+
+## Modal "Detalhes do candidato": e-mail correto + todos os dados digitados (2026-12-14)
+- Bug: `enrichInscriptionRows` (admin-extras.js) trocava qualquer e-mail pelo cargo — inclusive dentro do modal. Agora ignora `[data-testid="view-modal"]`.
+- Nova seção "Dados informados pelo candidato" no modal (`ensureFormDataSection`), alimentada por `GET /api/admin/inscriptions/form-data?cpf=` (cadastros.form_data sem os base64 dos documentos), com rótulos amigáveis, Sim/Não e sexo traduzido. Testado (iteration_15) 100%.
