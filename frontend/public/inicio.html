@@ -27,9 +27,11 @@ ul{list-style:none;margin:0;padding:0}
 #top-menu .portal svg{width:15px;height:15px;fill:#fff}
 #top-menu .portal:hover svg{fill:#29a15c}
 @media (max-width:768px){
-  #top-menu{position:relative;background:#fff;box-shadow:0 3px 4.7px .3px rgba(0,0,0,.24)}
-  #top-menu .logo{display:none}
-  #top-menu .inner{background:#004B82;justify-content:flex-end;padding:8px 14px}
+  #top-menu{position:relative;background:linear-gradient(to right,#fff 0,#fff 46%,#a62990 47%,#211d70 100%);box-shadow:0 3px 4.7px .3px rgba(0,0,0,.24)}
+  #top-menu .inner{padding:0 10px;min-height:58px;gap:8px}
+  #top-menu .logo img{height:46px;margin:6px 0}
+  #top-menu .portal{font-size:12px;line-height:15px;padding:5px 8px;border-width:1.5px;border-radius:7px;gap:5px;text-align:left}
+  #top-menu .portal svg{width:13px;height:13px;flex:none}
 }
 
 /* Conteúdo */
@@ -52,10 +54,13 @@ ul{list-style:none;margin:0;padding:0}
 .btn-inscrever{display:inline-block;margin-top:10px;background:#211D70;color:#fff;font-weight:700;padding:10px 24px;border-radius:6px}
 .btn-inscrever:hover{background:#29a15c;color:#fff;text-decoration:none}
 @media (max-width:768px){
-  .cs-box-header{display:block}
-  .box{width:95%;margin:10px auto}
-  #sem-banner{font-size:22px;line-height:30px}
-  .cs-destaque-li{padding:20px 14px 6px}
+  .cs-box-header{display:block;margin-top:16px}
+  .box{width:92%;height:auto;margin:8px auto;padding:10px 8px;border-radius:8px;font-size:13px;line-height:18px}
+  .box .icon img{width:28px;height:28px}
+  .box .icon+div{display:none}
+  .btn-inscrever{margin-top:6px;padding:7px 18px;font-size:13px}
+  #sem-banner{font-size:19px;line-height:26px;padding:22px 14px 0}
+  .cs-destaque-li{padding:20px 14px 6px;margin-top:24px}
 }
 
 /* Rodapé */
