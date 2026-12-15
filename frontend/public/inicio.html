@@ -16,21 +16,11 @@ a{color:#0088cc;text-decoration:none}
 a:hover{color:#29a15c;text-decoration:underline}
 ul{list-style:none;margin:0;padding:0}
 
-/* Barra gov.br */
-#barra-brasil{height:32px;background:#f1f1f1;font-weight:bold;font-size:12px;line-height:32px;font-family:Arial,Helvetica,sans-serif;border-bottom:1px solid #dfdfdf}
-#barra-brasil .wrap{position:relative;margin:0 auto;width:100%;max-width:960px;height:100%}
-#barra-brasil .flag{float:left;padding:7px 0 6px;width:115px;border-right:2px solid #dfdfdf}
-#barra-brasil .flag a{display:block;padding-left:42px;width:73px;line-height:19px;text-transform:uppercase;color:#606060;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='19' viewBox='0 0 1000 700'%3E%3Cpath fill='%2300923F' d='M0 0h1000v700H0z'/%3E%3Cpath fill='%23F8C300' d='M500 85L85 350l415 265 415-265L500 85z'/%3E%3Ccircle fill='%2328166F' cx='499' cy='350' r='174'/%3E%3C/svg%3E") 8px center no-repeat;text-decoration:none}
-#barra-brasil .list{position:absolute;top:0;right:0;display:flex}
-#barra-brasil .list li{height:32px;line-height:32px;border-right:2px solid #dfdfdf}
-#barra-brasil .list li:last-child{border-right:0}
-#barra-brasil .list a{padding:8px 15px 8px 13px;color:#606060;text-decoration:none}
-@media (max-width:959px){#barra-brasil .list{display:none}}
 
 /* Cabeçalho */
 #top-menu{background:url("/verbena/menu-bg.png"),linear-gradient(to right,#ffffff 0%,#ffffff 20%,#a62990 21%,#211d70 100%);background-position:center left 10%;background-repeat:no-repeat;background-color:#211d70;position:sticky;top:0;z-index:1030}
-#top-menu .inner{max-width:1170px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;min-height:57px;padding:0 10px}
-#top-menu .logo img{display:block;height:43px;width:auto;margin:7px 0}
+#top-menu .inner{max-width:1170px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;min-height:84px;padding:0 10px}
+#top-menu .logo img{display:block;height:68px;width:auto;margin:8px 0}
 #top-menu .portal{color:#fff;font-size:15px;border:2px solid #fff;border-radius:8px;padding:6px 12px;display:inline-flex;align-items:center;gap:7px;text-shadow:none;line-height:20px}
 #top-menu .portal:hover{color:#29a15c;background:#ffffff7d;font-weight:500;text-decoration:none}
 #top-menu .portal svg{width:15px;height:15px;fill:#fff}
@@ -89,17 +79,6 @@ footer{background:#fff}
 </head>
 <body>
 
-<div id="barra-brasil" data-testid="barra-brasil"><div class="wrap">
-  <div class="flag"><a href="https://gov.br/">Brasil</a></div>
-  <ul class="list">
-    <li><a href="http://www.gov.br/economia/pt-br/canais_atendimento/ouvidoria/simplifique">Simplifique!</a></li>
-    <li><a href="https://www.gov.br/secom/pt-br/acesso-a-informacao/comunicabr/">Comunica BR</a></li>
-    <li><a href="https://www.gov.br/pt-br/participacao-social/">Participe</a></li>
-    <li><a href="http://www.gov.br/acessoainformacao/">Acesso à informação</a></li>
-    <li><a href="http://www.planalto.gov.br/legislacao">Legislação</a></li>
-    <li><a href="https://gov.br/pt-br/canais-do-executivo-federal">Canais</a></li>
-  </ul>
-</div></div>
 
 <header id="top-menu" data-testid="top-menu">
   <div class="inner">
