@@ -1,0 +1,26 @@
+{
+  "summary": "Reminder queue fix verified end-to-end. Inserted 3 TEST_ finalized unpaid inscriptions (delivered+a/b/c@resend.dev). POST /api/admin/inscriptions/send-reminders -> queued=3, 3 pending items in reminder_queue. Immediate 2nd call -> queued=0 (no duplicates). Restarted backend ~8s later (1 sent, 2 pending); after restart the worker resumed and sent the remaining 2. Final: 3 reminder_logs status 'sent', each inscription reminders_count=1 + last_reminder_at, queue empty, 3rd call -> skipped_recent=3. UI: /donaspainel > Inscrições > 'Enviar lembrete' (data-testid btn-enviar-lembrete) shows confirm then alert '0 lembrete(s) na fila de envio...' (run after cleanup, so 0 is expected). Backend logs clean.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "reminder_queue_worker (restart)", "issue": "The 70s gap is not kept across restarts: after the restart, item b went out 8s after item a (13:39:39 -> 13:39:48) because the sleep lives in memory. With frequent --reload this can hit the managed-key rate limit. The 429 retry loop (10x60s) softens it. Possible fix: keep last_sent_at in Mongo and wait for the time that is left on startup."},
+      {"endpoint": "/api/admin/inscriptions/send-reminders", "issue": "Duplicate check only looks at status 'pending'. A 'processing' item with no last_reminder_at yet (for example one stuck in the 429 retry loop for up to 10 min) gets queued a second time if the admin clicks again. Fix: filter status in ['pending','processing']."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_reminder_queue.py", "/app/test_reports/pytest/reminder_queue.xml"],
+  "action_items": [
+    "Optional: include 'processing' in the queued_ids dedupe filter in send_payment_reminders",
+    "Optional: keep last send time in Mongo so the EMAIL_SEND_GAP_SEC gap holds across restarts"
+  ],
+  "critical_code_review_comments": [
+    "auto_reminder_loop defaults email_auto_reminder to True when settings lack the key, while EmailSettingsIn defaults auto_reminder False. The defaults don't match.",
+    "admin_routes.py is ~2200 lines and should be split into modules"
+  ],
+  "updated_files": ["/app/backend/tests/test_reminder_queue.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "3 TEST_Queue inscricoes plus their reminder_queue and reminder_logs, all deleted by id in fixture teardown (checked: inscricoes=0, queue=0). The 3 'email_lembrete' activity events made by insert_event were NOT deleted (they have no test id to match on); they are titled 'Lembrete de pagamento enviado - TEST_Queue a/b/c'.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "DB had 0 real inscriptions, so send-reminders only targeted test data. Run: pytest tests/test_reminder_queue.py -s -p no:xdist (takes ~90s, restarts the backend, sends 3 emails to @resend.dev)."
+}

@@ -699,7 +699,7 @@ async def send_payment_reminders(user=Depends(require_admin)):
         targets.append((doc, to))
 
     sent_by = user.get('sub') if isinstance(user, dict) else None
-    queued_ids = {q['inscricao_id'] async for q in _db.reminder_queue.find({'status': 'pending'}, {'inscricao_id': 1})}
+    queued_ids = {q['inscricao_id'] async for q in _db.reminder_queue.find({'status': {'$in': ['pending', 'processing']}}, {'inscricao_id': 1})}
     new_items = [{'id': str(uuid.uuid4()), 'inscricao_id': d.get('id'), 'to': to, 'sent_by': sent_by,
                   'status': 'pending', 'created_at': datetime.now(timezone.utc)}
                  for d, to in targets if d.get('id') not in queued_ids]
